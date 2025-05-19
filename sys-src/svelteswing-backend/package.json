@@ -1,0 +1,32 @@
+{
+  "name": "svelteswing",
+  "version": "1.0.0",
+  "description": "Ein 2D-Minigolf-Spiel in Top-Down-Ansicht",
+  "main": "app.js",
+  "scripts": {
+    "test": "vitest",
+    "run": "node app.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://git.oth-aw.de/808f/wae-2025ss-teamrot-minigolf"
+  },
+  "keywords": [
+    "Svelte",
+    "Express.js",
+    "REST-API",
+    "WebSocket",
+    "NodeJS",
+    "JavaScript",
+    "MySQL",
+    "Docker",
+    "Containerization"
+  ],
+  "author": "Christian Feller, Jonas Hayo, Luca Weiß, Leon Kaufmann",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^5.1.0",
+    "mysql": "^2.18.1",
+    "vitest": "^3.1.3"
+  }
+}
