@@ -25,6 +25,7 @@
   "author": "Christian Feller, Jonas Hayo, Luca Weiß, Leon Kaufmann",
   "license": "ISC",
   "dependencies": {
+    "cors": "^2.8.5",
     "express": "^5.1.0",
     "mysql": "^2.18.1",
     "vitest": "^3.1.3"
