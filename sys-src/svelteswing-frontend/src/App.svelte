@@ -1,7 +1,7 @@
 <script>
   import geraldGolf from './assets/GeraldGolf.svg'
   import golfCourse from './assets/GolfCourse.svg'
-  import Request from './lib/Request.svelte'
+  import Request from './lib_svelte/Request.svelte'
 </script>
 
 <main>
