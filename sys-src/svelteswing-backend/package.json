@@ -5,7 +5,7 @@
   "main": "app.js",
   "scripts": {
     "test": "vitest",
-    "run": "node app.js"
+    "run": "node --env-file=.env app.js"
   },
   "repository": {
     "type": "git",
