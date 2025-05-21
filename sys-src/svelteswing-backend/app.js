@@ -1,6 +1,7 @@
 const express = require("express");
-const mysql = require("mysql2")
-const cors = require("cors")
+const mysql = require("mysql2");
+const cors = require("cors");
+const crypto = require("crypto");
 
 const connection = mysql.createConnection({
   host: process.env.DB_HOST,
@@ -10,18 +11,9 @@ const connection = mysql.createConnection({
   database: process.env.DB_NAME
 })
 
-connection.connect()
-
-connection.query('SELECT 1 + 1 AS solution', (err, rows, fields) => {
-  if (err) throw err
-
-  console.log('The solution is: ', rows[0].solution)
-})
-
-connection.end()
-
 const PORT = 8080;
-const app = express()
+const app = express();
+app.use(express.json());
 
 // this allows Cross-Origin Resource Sharing (CORS)
 // it is needed if our frontend wants to load data from our backend api endpoints
@@ -30,17 +22,37 @@ app.use(
     origin: "http://localhost:5173", // only allow this address to make api calls
     methods: "GET" // only allow GET requests
   })
-)
+);
 
 // send back hello world json object
 app.get("/hello", (req, res) => {
   res.send({
     msg:"Hello world"
   })
-})
+});
+
+// register user
+app.post("/registerUser", (req, res) => {
+  const username = req.body.username;
+  const hashedPassword = crypto.createHash("sha256")
+                               .update(req.body.password)
+                               .digest("base64");
+
+  connection.query("INSERT INTO users (username, password) VALUES (?, ?)", [username, hashedPassword], (err, rows, fields) => {
+    if (err) {
+      return res.status(500).json({ message: "Cannot register user", error: err });
+    }
+
+    return res.status(200).json({
+      message: "User registered successfully",
+      username,
+      hashedPassword
+    });
+  });
+});
 
 app.listen(
   PORT,
   () => console.log(`Running on http://localhost:${PORT}`)
-)
+);
 
