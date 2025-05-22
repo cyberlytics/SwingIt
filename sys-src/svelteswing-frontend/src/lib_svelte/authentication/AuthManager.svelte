@@ -1,55 +1,78 @@
 
 <script>
-import InputComponent from "./InputComponent.svelte";
+    import InputComponent from "./InputComponent.svelte";
 
-const URL = 'http://localhost:8080'
-const headers = {
-    'Content-Type': 'application/json'
-}
+    const LoginEndpoint = 'http://localhost:8080/loginUser'
+    const RegistrationEndpoint = 'http://localhost:8080/registerUser'
 
-// if true login widget is shown else the register widget
-let isLogin = $state(true);
+    const headers = {
+        'Content-Type': 'application/json'
+    }
 
-let userData = $state({
-    username: "",
-    password: ""
-})
-
-// is set it to the promise coming from the async functions
-// this way I can disable the buttons while awaiting the reponse from the server
-let promise = $state()
-
-
-async function loginUser() {
-    await fetch(URL + '/login', {
-        method: 'POST',
-        headers: headers,
-        body: JSON.stringify(userData)
+    let userData = $state({
+        username: "",
+        password: "",
     })
-    .then((resp) => {
-        console.log(resp.statusText)
-    }).catch((error) => {
-        console.log(error)
-    })
-}
+    let repeatedPassword = $state("") // only needed for check with password
 
-async function registerUser() {
-    await fetch(URL + '/register', {
-        method: 'POST',
-        headers: headers,
-        body: JSON.stringify(userData)
-    })
-    .then((resp) => {
-        console.log(resp.statusText)
-    }).catch((error) => {
-        console.log(error)
-    })
-}
+    // toggle for login/registration
+    let isLogin = $state(true); 
 
-function clearInput() {
-    userData.username = ''
-    userData.password = ''
-}
+    // toggle for submit button
+    let allFieldsValid = $state(false)
+
+    // this effect is called every time the data inside changes
+    // if the user makes a input this revalidates the input to toggle the submit button
+    $effect(() => {
+        if (userData.username == "")   {
+            allFieldsValid = false
+            return
+        }
+        if (userData.password == "")   {
+            allFieldsValid = false
+            return
+        }
+        if (!isLogin && userData.password != repeatedPassword) {
+            allFieldsValid = false
+            return
+        }
+        allFieldsValid = true
+    })
+
+    // the varaible is set to the promise coming from the async functions
+    // this way I can disable the buttons while awaiting the reponse from the server
+    let promise = $state()
+
+    async function loginUser() {
+        await fetch(URL + '/login', {
+            method: 'POST',
+            headers: headers,
+            body: JSON.stringify(userData)
+        })
+        .then((resp) => {
+            console.log(resp.statusText)
+        }).catch((error) => {
+            console.log(error)
+        })
+    }
+
+    async function registerUser() {
+        await fetch(URL + '/register', {
+            method: 'POST',
+            headers: headers,
+            body: JSON.stringify(userData)
+        })
+        .then((resp) => {
+            console.log(resp.statusText)
+        }).catch((error) => {
+            console.log(error)
+        })
+    }
+
+    function clearInput() {
+        userData.username = ''
+        userData.password = ''
+    }
 
 </script>
 
@@ -63,13 +86,16 @@ function clearInput() {
             <InputComponent bind:userInput={userData.username} title="Username" type="text"/>
             <InputComponent bind:userInput={userData.password} title="Password" type="password"/>
         </form>
-        {#await promise}
-            <!-- this is shown if the promise is awaited -->
+        {#if allFieldsValid}
+            {#await promise}
+                <!-- disables the button while awaiting the response -->
+                <button disabled class="submit-button">Sign in</button>
+            {:then} 
+                <button class="submit-button" onclick={() => { promise = loginUser() }}>Sign in</button>
+            {/await}
+        {:else}
             <button disabled class="submit-button">Sign in</button>
-        {:then} 
-            <!-- then this is shown -->
-            <button class="submit-button" onclick={() => { promise = loginUser() }}>Sign in</button>
-        {/await}
+        {/if}
     
         <div class="switch-form-text">
             Don't have a Account? <button class="switch-form-button" onclick="{() => { isLogin = false; clearInput() }}">Sign up</button> 
@@ -81,14 +107,19 @@ function clearInput() {
     <div>
         <form>
             <InputComponent bind:userInput={userData.username} title="Username" type="text"/>
-            <InputComponent title="Password" type="password"/>
+            <InputComponent bind:userInput={repeatedPassword} title="Password" type="password"/>
             <InputComponent bind:userInput={userData.password} title="Repeat Password" type="password"/>
         </form>
-        {#await promise}
+        {#if allFieldsValid}
+            {#await promise}
+                <!-- disables the button while awaiting the response -->
+                <button disabled class="submit-button">Sign up</button>
+            {:then} 
+                <button class="submit-button" onclick={() => { promise = registerUser() }}>Sign up</button>
+            {/await}
+        {:else}
             <button disabled class="submit-button">Sign up</button>
-        {:then} 
-            <button class="submit-button" onclick={() => { promise = registerUser() }}>Sign up</button>
-        {/await}
+        {/if}        
         <div class="switch-form-text">
             Already have a Account? <button class="switch-form-button" onclick="{() => { isLogin = true; clearInput() }}">Sign in</button> 
         </div>
@@ -121,10 +152,11 @@ function clearInput() {
     .submit-button:disabled {
         color: rgb(228, 228, 228);
         background-color: rgb(158, 158, 158);
+        cursor: default;
     }
 
     .switch-form-text {
-        color: rgb(153, 153, 153);
+        color: rgb(112, 112, 112);
     }
     .switch-form-button {
         color: blue;
