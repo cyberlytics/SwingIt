@@ -44,7 +44,7 @@
     let promise = $state()
 
     async function loginUser() {
-        await fetch(URL + '/login', {
+        await fetch(LoginEndpoint , {
             method: 'POST',
             headers: headers,
             body: JSON.stringify(userData)
@@ -57,7 +57,7 @@
     }
 
     async function registerUser() {
-        await fetch(URL + '/register', {
+        await fetch(RegistrationEndpoint, {
             method: 'POST',
             headers: headers,
             body: JSON.stringify(userData)
