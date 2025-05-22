@@ -33,7 +33,19 @@ app.get("/hello", (req, res) => {
 
 // register user
 app.post("/registerUser", (req, res) => {
+
   const username = req.body.username;
+  const password = req.body.password;
+
+  // basic validation
+  if (!username || typeof username !== "string" || username.trim() === "") {
+    return res.status(400).json({ error: "Invalid or missing username." });
+  }
+
+  if (!password || typeof password !== "string" || password.trim() === "") {
+    return res.status(400).json({ error: "Invalid or missing password." });
+  }
+
   const hashedPassword = crypto.createHash("sha256")
                                .update(req.body.password)
                                .digest("base64");
@@ -43,11 +55,7 @@ app.post("/registerUser", (req, res) => {
       return res.status(500).json({ message: "Cannot register user", error: err });
     }
 
-    return res.status(200).json({
-      message: "User registered successfully",
-      username,
-      hashedPassword
-    });
+    return res.status(200);
   });
 });
 
@@ -55,4 +63,3 @@ app.listen(
   PORT,
   () => console.log(`Running on http://localhost:${PORT}`)
 );
-
