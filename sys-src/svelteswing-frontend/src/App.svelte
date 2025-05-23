@@ -1,23 +1,28 @@
 <script>
   import geraldGolf from './assets/GeraldGolf.svg'
   import golfCourse from './assets/GolfCourse.svg'
-  import Request from './lib_svelte/Request.svelte'
+  import AuthManager from './lib_svelte/authentication/AuthManager.svelte';
 </script>
 
 <main>
   <div>
-      <img src={geraldGolf} class="logo-gerald" alt="Gerald Logo" />
       <img src={golfCourse} class="logo-course" alt="Course Logo" />
+      <img src={geraldGolf} class="logo-gerald" alt="Gerald Logo" />
   </div>
-  <h1>Vite + Svelte</h1>
-
+  <h1>Svelte Swing</h1>
   <div class="card">
-    <Request />
+    <AuthManager/>
   </div>
 </main>
 
-<style>
+<style> 
   .logo-gerald {
+    height: 6em;
+    padding: 1.5em;
+    will-change: filter;
+    transition: filter 300ms;
+  }
+  .logo-course {
     height: 6em;
     padding: 1.5em;
     will-change: filter;

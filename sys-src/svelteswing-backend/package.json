@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "Ein 2D-Minigolf-Spiel in Top-Down-Ansicht",
   "main": "app.js",
+  "type": "module",
   "scripts": {
     "test": "vitest",
     "dev": "node app.js"
@@ -26,6 +27,7 @@
   "license": "ISC",
   "dependencies": {
     "cors": "^2.8.5",
+    "crypto": "^1.0.1",
     "express": "^5.1.0",
     "mysql2": "^3.14.1",
     "vitest": "^3.1.3"
