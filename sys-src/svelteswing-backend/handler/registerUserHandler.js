@@ -6,7 +6,7 @@ import { connection } from "../db/db.js";
 export function registerUserHandler(req, res) {
   const { username, password } = req.body || {};
 
-    // basic validation
+  // basic validation
   if (!username || !password) {
     return res.status(400).json({ error: "Request has no body." });
   }
@@ -23,7 +23,7 @@ export function registerUserHandler(req, res) {
                                .update(req.body.password)
                                .digest("base64");
 
-  connection.query("INSERT INTO users (username, password) VALUES (?, ?)", [username, hashedPassword], (err, rows, fields) => {
+  connection.query("INSERT INTO users (username, password) VALUES (?, ?)", [username, hashedPassword], (err) => {
     if (err) {
       return res.status(500).json({ message: "Cannot register user", error: err });
     }
