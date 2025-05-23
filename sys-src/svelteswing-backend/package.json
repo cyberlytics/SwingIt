@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "Ein 2D-Minigolf-Spiel in Top-Down-Ansicht",
   "main": "app.js",
+  "type": "module",
   "scripts": {
     "test": "vitest",
     "dev": "node --env-file=.env app.js"
@@ -29,6 +30,7 @@
     "db-migrate": "^0.11.14",
     "db-migrate-mysql": "^3.0.0",
     "db-migrate-sqlite3": "^1.0.2",
+    "crypto": "^1.0.1",
     "express": "^5.1.0",
     "mysql2": "^3.14.1",
     "vitest": "^3.1.3"
