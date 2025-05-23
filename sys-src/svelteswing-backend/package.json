@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "Ein 2D-Minigolf-Spiel in Top-Down-Ansicht",
   "main": "app.js",
+  "type": "module",
   "scripts": {
     "test": "vitest",
     "dev": "node --env-file=.env app.js"
