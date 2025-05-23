@@ -4,15 +4,18 @@ import crypto from "crypto";
 import { connection } from "../db/db.js";
 
 export function registerUserHandler(req, res) {
-  const username = req.body.username;
-  const password = req.body.password;
+  const { username, password } = req.body || {};
 
-  // basic validation
-  if (!username || typeof username !== "string" || username.trim() === "") {
+    // basic validation
+  if (!username || !password) {
+    return res.status(400).json({ error: "Request has no body." });
+  }
+
+  if (typeof username !== "string" || username.trim() === "") {
     return res.status(400).json({ error: "Invalid or missing username." });
   }
 
-  if (!password || typeof password !== "string" || password.trim() === "") {
+  if (typeof password !== "string" || password.trim() === "") {
     return res.status(400).json({ error: "Invalid or missing password." });
   }
 

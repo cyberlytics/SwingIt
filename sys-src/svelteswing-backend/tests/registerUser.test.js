@@ -43,4 +43,14 @@ describe("registerUserHandler", () => {
     registerUserHandler(req, res);
     expect(res.status).toHaveBeenCalledWith(400);
   });
+
+  it("should return 400 if req has no body", () => {
+    const req = {
+
+    };
+
+    const res = createMockResponse();
+    registerUserHandler(req, res);
+    expect(res.status).toHaveBeenCalledWith(400);
+  });
 });
