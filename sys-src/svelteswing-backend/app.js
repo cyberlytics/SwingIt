@@ -1,7 +1,7 @@
 import express from "express";
 import cors from "cors";
 
-import {registerUserHandler} from "./handler/registerUserHandler.js";
+import {registerUserHandler, loginUserHandler} from "./handler/handlerCollection.js";
 
 const PORT = 8080;
 const app = express();
@@ -23,8 +23,8 @@ app.get("/hello", (req, res) => {
   })
 });
 
-// register user
 app.post("/registerUser", registerUserHandler);
+app.post("/loginUser", loginUserHandler);
 
 app.listen(
   PORT,
