@@ -1,0 +1,31 @@
+{
+  "defaultEnv": {"ENV": "NODE_ENV"},
+
+  "development": {
+    "driver": "mysql",
+    "host": {"ENV": "DB_HOST"},
+    "database": {"ENV": "DB_NAME"},
+    "user": {"ENV": "DB_USER"},
+    "password": {"ENV": "DB_PASSWORD"},
+    "multipleStatements": true
+  },
+
+  "development-local": {
+    "driver": "sqlite3",
+    "filename": "./database/dev.db"
+  },
+
+  "test": {
+    "driver": "sqlite3",
+    "filename": ":memory:"
+  },
+
+  "production": {
+    "driver": "mysql",
+    "host": {"ENV": "DB_HOST"},
+    "database": {"ENV": "DB_NAME"},
+    "user": {"ENV": "DB_USER"},
+    "password": {"ENV": "DB_PASSWORD"},
+    "multipleStatements": true
+  }
+}
