@@ -1,0 +1,23 @@
+services:
+  backend:
+    build:
+      context: ./svelteswing-backend
+      dockerfile: Dockerfile
+    ports:
+      - ${BACKEND_PORT}:${BACKEND_PORT}
+    volumes:
+      - ./svelteswing-backend:/app
+      - /app/node_modules
+    env_file:
+      - .env
+
+  frontend:
+    build:
+      context: ./svelteswing-frontend
+      dockerfile: Dockerfile
+    ports:
+      - "80:80"
+    volumes:
+      - ./svelteswing-frontend:/app
+    env_file:
+      - .env

@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "test": "vitest",
-    "dev": "node --env-file=.env app.js"
+    "dev": "node app.js"
   },
   "repository": {
     "type": "git",

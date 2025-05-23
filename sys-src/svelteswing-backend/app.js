@@ -3,7 +3,7 @@ import cors from "cors";
 
 import {registerUserHandler, loginUserHandler} from "./handler/handlerCollection.js";
 
-const PORT = 8080;
+const PORT = process.env.BACKEND_PORT;
 const app = express();
 app.use(express.json());
 
