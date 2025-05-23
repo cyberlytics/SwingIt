@@ -5,8 +5,6 @@ services:
       dockerfile: Dockerfile
     ports:
       - ${BACKEND_PORT}:${BACKEND_PORT}
-    environment:
-      - ConnectionStrings__DefaultConnection=server=${DB_HOST};port=${DB_PORT};database=${DB_NAME};user=${DB_USER};password=${DB_PASSWORD};
     volumes:
       - ./svelteswing-backend:/app
       - /app/node_modules
