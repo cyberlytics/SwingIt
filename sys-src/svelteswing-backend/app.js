@@ -20,7 +20,7 @@ connection.query('SELECT 1 + 1 AS solution', (err, rows, fields) => {
 
 connection.end()
 
-const PORT = 8080;
+const PORT = process.env.BACKEND_PORT;
 const app = express()
 
 // this allows Cross-Origin Resource Sharing (CORS)
