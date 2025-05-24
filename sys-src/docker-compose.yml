@@ -1,5 +1,7 @@
 services:
   backend:
+    command: sh -c "npm install && npm run database && npm run dev"
+    #command: sh -c "npm install && node node_modules/db-migrate/bin/db-migrate up --config database/database.json --migrations-dir database/migrations && npm run dev"
     build:
       context: ./svelteswing-backend
       dockerfile: Dockerfile

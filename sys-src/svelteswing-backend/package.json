@@ -6,7 +6,8 @@
   "type": "module",
   "scripts": {
     "test": "vitest",
-    "dev": "node app.js"
+    "dev": "node app.js",
+    "database": "node node_modules/db-migrate/bin/db-migrate up --config ./database/database.json --migrations-dir ./database/migrations"
   },
   "repository": {
     "type": "git",
