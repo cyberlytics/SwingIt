@@ -2,11 +2,9 @@
 <script>
     import InputComponent from "./InputComponent.svelte";
 
-    const LoginEndpoint = 'http://localhost:3000/loginUser'
-    const RegistrationEndpoint = 'http://localhost:3000/registerUser'
-
-    const headers = {
-        'Content-Type': 'application/json'
+    let backendData = $props()
+    const HEADERS = {
+        "Content-Type": "Application/json",
     }
 
     let userData = $state({
@@ -43,10 +41,11 @@
     // this way I can disable the buttons while awaiting the reponse from the server
     let promise = $state()
 
+
     async function loginUser() {
-        await fetch(LoginEndpoint , {
-            method: 'POST',
-            headers: headers,
+        await fetch(backendData.host + backendData.endpoints.login, {
+            method: "POST",
+            headers: HEADERS,
             body: JSON.stringify(userData)
         })
         .then((resp) => {
@@ -57,9 +56,9 @@
     }
 
     async function registerUser() {
-        await fetch(RegistrationEndpoint, {
-            method: 'POST',
-            headers: headers,
+        await fetch(backendData.host + backendData.endpoints.registration, {
+            method: "POST",
+            headers: HEADERS,
             body: JSON.stringify(userData)
         })
         .then((resp) => {
@@ -70,9 +69,9 @@
     }
 
     function clearInput() {
-        userData.username = ''
-        userData.password = ''
-        repeatedPassword = ''
+        userData.username = ""
+        userData.password = ""
+        repeatedPassword = ""
     }
 
 </script>
