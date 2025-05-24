@@ -31,10 +31,10 @@ export function loginUserHandler(req, res) {
     const matchedUser = results.find(row => row.password === hashedPassword);
 
     if(matchedUser){
-        return res.status(200);
+        return res.send(200);
     }
     else{
-        return res.status(401);
+        return res.send(401);
     }
   });
 }

@@ -2,8 +2,8 @@
 <script>
     import InputComponent from "./InputComponent.svelte";
 
-    const LoginEndpoint = 'http://localhost:8080/loginUser'
-    const RegistrationEndpoint = 'http://localhost:8080/registerUser'
+    const LoginEndpoint = 'http://localhost:3000/loginUser'
+    const RegistrationEndpoint = 'http://localhost:3000/registerUser'
 
     const headers = {
         'Content-Type': 'application/json'
@@ -50,7 +50,7 @@
             body: JSON.stringify(userData)
         })
         .then((resp) => {
-            console.log(resp.statusText)
+            console.log(resp.status, resp.json())
         }).catch((error) => {
             console.log(error)
         })
@@ -63,7 +63,7 @@
             body: JSON.stringify(userData)
         })
         .then((resp) => {
-            console.log(resp.statusText)
+            console.log(resp.status, resp.json())
         }).catch((error) => {
             console.log(error)
         })
@@ -72,6 +72,7 @@
     function clearInput() {
         userData.username = ''
         userData.password = ''
+        repeatedPassword = ''
     }
 
 </script>

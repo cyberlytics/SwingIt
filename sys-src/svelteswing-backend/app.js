@@ -10,10 +10,7 @@ app.use(express.json());
 // this allows Cross-Origin Resource Sharing (CORS)
 // it is needed if our frontend wants to load data from our backend api endpoints
 app.use(
-  cors({
-    origin: "http://localhost:5173", // only allow this address to make api calls
-    methods: "GET" // only allow GET requests
-  })
+  cors()
 );
 
 // send back hello world json object
