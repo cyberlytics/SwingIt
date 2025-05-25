@@ -28,10 +28,10 @@
   "license": "ISC",
   "dependencies": {
     "cors": "^2.8.5",
+    "crypto": "^1.0.1",
     "db-migrate": "^0.11.14",
     "db-migrate-mysql": "^3.0.0",
     "db-migrate-sqlite3": "^1.0.2",
-    "crypto": "^1.0.1",
     "express": "^5.1.0",
     "mysql2": "^3.14.1",
     "vitest": "^3.1.3"

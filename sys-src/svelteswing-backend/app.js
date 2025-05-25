@@ -30,3 +30,7 @@ app.listen(
   PORT,
   () => console.log(`Running on http://localhost:${PORT}`)
 );
+
+// Experminet with custom databaase migration
+import { testSel } from "./database/custom.js";
+testSel();
