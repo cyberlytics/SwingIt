@@ -1,6 +1,5 @@
 import express from "express";
 import cors from "cors";
-
 import {registerUserHandler, loginUserHandler} from "./handler/handlerCollection.js";
 
 const PORT = process.env.BACKEND_PORT;
@@ -30,7 +29,3 @@ app.listen(
   PORT,
   () => console.log(`Running on http://localhost:${PORT}`)
 );
-
-// Experminet with custom databaase migration
-import { testSel } from "./database/custom.js";
-testSel();
