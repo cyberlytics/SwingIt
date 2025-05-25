@@ -2,6 +2,16 @@
   import geraldGolf from './assets/GeraldGolf.svg'
   import golfCourse from './assets/GolfCourse.svg'
   import AuthManager from './lib_svelte/authentication/AuthManager.svelte';
+
+  const BACKEND_DATA = {
+    host: "http://localhost",
+    endpoints: {
+      login: "/api/loginUser",
+      registration: "/api/registerUser"
+    }
+  }
+
+
 </script>
 
 <main>
@@ -11,7 +21,7 @@
   </div>
   <h1>Svelte Swing</h1>
   <div class="card">
-    <AuthManager/>
+    <AuthManager {...BACKEND_DATA}/>
   </div>
 </main>
 
