@@ -23,7 +23,7 @@ export function loginUserHandler(req, res) {
                                .update(req.body.password)
                                .digest("base64");
 
-  connection.query("SELECT password FROM users WHERE username=?", [username], (err, results) => {
+  connection.query("SELECT password FROM user WHERE username=?", [username], (err, results) => {
     if (err) {
       return res.status(500).json({ message: "Cannot find password of "+username, error: err });
     }
