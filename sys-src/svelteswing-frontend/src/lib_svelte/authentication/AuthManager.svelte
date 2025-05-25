@@ -86,17 +86,15 @@
             <InputComponent bind:userInput={userData.username} title="Username" type="text"/>
             <InputComponent bind:userInput={userData.password} title="Password" type="password"/>
         </form>
-        {#if allFieldsValid}
-            {#await promise}
-                <!-- disables the button while awaiting the response -->
-                <button disabled class="submit-button">Sign in</button>
-            {:then} 
-                <button class="submit-button" onclick={() => { promise = loginUser() }}>Sign in</button>
-            {/await}
-        {:else}
-            <button disabled class="submit-button">Sign in</button>
-        {/if}
-    
+        <button
+            class="submit-button"
+            disabled={!allFieldsValid || promise} onclick={() => {
+                promise = loginUser(); 
+            }}
+            >
+            Sign in
+            </button>
+
         <div class="switch-form-text">
             Don't have a Account? <button class="switch-form-button" onclick="{() => { isLogin = false; clearInput() }}">Sign up</button> 
         </div>
@@ -110,16 +108,15 @@
             <InputComponent bind:userInput={repeatedPassword} title="Password" type="password"/>
             <InputComponent bind:userInput={userData.password} title="Repeat Password" type="password"/>
         </form>
-        {#if allFieldsValid}
-            {#await promise}
-                <!-- disables the button while awaiting the response -->
-                <button disabled class="submit-button">Sign up</button>
-            {:then} 
-                <button class="submit-button" onclick={() => { promise = registerUser() }}>Sign up</button>
-            {/await}
-        {:else}
-            <button disabled class="submit-button">Sign up</button>
-        {/if}        
+
+            <button
+            class="submit-button"
+            disabled={!allFieldsValid || promise} onclick={() => {
+                promise = registerUser(); 
+            }}
+            >
+            Sign up
+        </button>     
         <div class="switch-form-text">
             Already have a Account? <button class="switch-form-button" onclick="{() => { isLogin = true; clearInput() }}">Sign in</button> 
         </div>
