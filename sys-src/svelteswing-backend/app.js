@@ -1,6 +1,6 @@
 import express from "express";
 
-import {registerUserHandler, loginUserHandler} from "./handler/handlerCollection.js";
+import * as handlers from "./handler/handlerCollection.js";
 
 const PORT = process.env.BACKEND_PORT;
 const app = express();
@@ -13,10 +13,14 @@ app.get("/api/hello", (req, res) => {
   })
 });
 
-app.post("/api/registerUser", registerUserHandler);
-app.post("/api/loginUser", loginUserHandler);
+//GET
+app.get("/api/searchLobbys", handlers.searchLobbysHandler);
+
+//POST
+app.post("/api/registerUser", handlers.registerUserHandler);
+app.post("/api/loginUser", handlers.loginUserHandler);
 
 app.listen(
   PORT,
-  () => console.log(`Running on http://localhost:${PORT}`)
+  () => console.log(`Backend running on http://localhost:${PORT}`)
 );

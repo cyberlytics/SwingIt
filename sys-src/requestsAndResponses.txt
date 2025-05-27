@@ -1,0 +1,30 @@
+---GET---
+
+Endpoint "/api/searchLobbys":
+    takes: nothing
+    sends: array
+        like: 
+        [
+            { lobbyname: "Lobby A", admin: "user1", password: "" },
+            { lobbyname: "Lobby B", admin: "user2", password: "def456" }
+        ]
+
+---POST---
+
+Endpoint "/api/registerUser":
+    takes: json
+        like:
+        {
+            "username": "test",
+            "password": "test"
+        }
+    sends: status 
+
+Endpoint "/api/loginUser":
+    takes: json
+        like:
+        {
+            "username": "test",
+            "password": "test"
+        }
+    sends: status
