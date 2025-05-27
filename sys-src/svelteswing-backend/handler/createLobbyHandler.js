@@ -1,4 +1,7 @@
 import { connection } from "../db/db.js";
+import util from "util";
+
+const query = util.promisify(connection.query).bind(connection);
 
 function generateRandomCode(length = 6) {
   const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -9,20 +12,21 @@ function generateRandomCode(length = 6) {
   return result;
 }
 
-function generateUniqueCode() {
+async function generateUniqueCode() {
   let foundUnique = false;
-  let code;
+  let code = '';
+  let rows = [];
 
   while (!foundUnique) {
     code = generateRandomCode();
-    const rows = connection.query('SELECT 1 FROM lobby WHERE code = ?', [code]);
+    rows = await query('SELECT 1 FROM lobby WHERE code = ?', [code]);
     foundUnique = rows.length === 0;
   }
 
   return code;
 }
 
-export function createLobbyHandler(req, res) {
+export async function createLobbyHandler(req, res) {
   const { name } = req.body || {};
 
   console.log("createLobbyHandler body:", req.body);
@@ -37,27 +41,21 @@ export function createLobbyHandler(req, res) {
   }
 
   // generate a unique code for the lobby
-  const code = generateUniqueCode();
+  const code = await generateUniqueCode();
 
   const ownerId = 1;
   // TODO: replace with user id from session
 
-  // insert the new lobby and get the inserted id
-  connection.query('INSERT INTO lobby (name, code, owner) VALUES (?, ?, ?)', [name, code, ownerId], (err, result) => {
-      if (err) {
-        return res.status(500).json({ message: "Cannot create lobby", error: err });
-      }
-      
-      const lobbyId = result.insertId;
+  try {
+    const result = await query('INSERT INTO lobby (name, code, owner) VALUES (?, ?, ?)', [name, code, ownerId]);
+    const lobbyId = result.insertId;
 
-      // add user to the lobby
-      connection.query('INSERT INTO lobby_user (lobby_id, user_id) VALUES (?, ?)', [lobbyId, ownerId], (err) => {
-        if (err) {
-          return res.status(500).json({ message: "Cannot add user to lobby", error: err });
-        }
-        
-        return res.status(200).json({ id: lobbyId, code: code });
-      });
-    }
-  );
+    // add user to the lobby
+    await query('INSERT INTO lobby_user (lobby_id, user_id) VALUES (?, ?)', [lobbyId, ownerId]);
+
+    return res.status(200).json({ id: lobbyId, code: code });
+  } catch (err) {
+    console.error("Error creating lobby:", err);
+    return res.status(500).json({ message: "Cannot create lobby", error: err });
+  }
 }
