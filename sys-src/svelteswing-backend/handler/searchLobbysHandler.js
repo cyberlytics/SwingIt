@@ -3,18 +3,23 @@ import mysql from "mysql2";
 import { connection } from "../db/db.js";
 
 export function searchLobbysHandler(req, res) {
-  connection.query("SELECT * FROM lobbys", (err, results) => {
+
+  let { filter } = req.body || {};
+
+  // basic validation
+  if (typeof filter !== "string") {
+    return res.status(400);
+  }
+
+  if (!filter || filter.trim() === "") {
+    filter = "%";
+  }
+
+  connection.query("SELECT * FROM lobby WHERE name LIKE ?", [filter], (err, results) => {
     if (err) {
       return res.status(500).json({ message: "Cannot find any lobby", error: err });
     }
 
-    const matchedUser = results.find(row => row.password === hashedPassword);
-
-    if(matchedUser){
-        return res.send(200).json({ results });
-    }
-    else{
-        return res.send(404);
-    }
+    return res.status(200).json({ results });
   });
 }

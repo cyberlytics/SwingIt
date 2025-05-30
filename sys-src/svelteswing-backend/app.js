@@ -14,11 +14,12 @@ app.get("/api/hello", (req, res) => {
 });
 
 //GET
-app.get("/api/searchLobbys", handlers.searchLobbysHandler);
+
 
 //POST
 app.post("/api/registerUser", handlers.registerUserHandler);
 app.post("/api/loginUser", handlers.loginUserHandler);
+app.post("/api/searchLobbys", handlers.searchLobbysHandler);
 
 app.listen(
   PORT,
