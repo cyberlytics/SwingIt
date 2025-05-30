@@ -11,11 +11,17 @@ export function searchLobbysHandler(req, res) {
     return res.status(400);
   }
 
-  if (!filter || filter.trim() === "") {
-    filter = "%";
+  // base query
+  let query = "SELECT * FROM lobby";
+  let params = [];
+
+  // only if filter is provided filter the results
+  if (filter && filter.trim() !== "") {
+    query += " WHERE name LIKE ?";
+    params.push(`%${filter}%`);
   }
 
-  connection.query("SELECT * FROM lobby WHERE name LIKE ?", [filter], (err, results) => {
+  connection.query(query, params, (err, results) => {
     if (err) {
       return res.status(500).json({ message: "Cannot find any lobby", error: err });
     }
