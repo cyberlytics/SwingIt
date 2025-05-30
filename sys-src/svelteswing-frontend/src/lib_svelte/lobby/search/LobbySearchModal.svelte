@@ -21,7 +21,7 @@
             <Button variant="secondary" size="medium" handleClick={() => console.log('back')}>
                 Refresh
             </Button>
-            <Button variant="secondary" size="large" width="large" disabled handleClick={() => console.log('back')}>
+            <Button variant="primary" size="large" width="large" disabled handleClick={() => console.log('back')}>
                 JOIN
             </Button>
         </div>
@@ -36,6 +36,8 @@
         transform: translate(-50%, -50%);
         width: 80%;
         height: 80%;
+        max-width: 1200px;
+        max-height: 80vh;
         background-color: rgba(169, 243, 154, 0.623);
         z-index: 1000;
         display: flex;

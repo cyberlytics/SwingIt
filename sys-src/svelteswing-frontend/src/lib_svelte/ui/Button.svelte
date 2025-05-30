@@ -54,11 +54,11 @@
     }
 
     .primary {
-        background-color: #e2d5c9;
+        background-color: #f3b079;
     }
 
     .secondary {
-        background-color: #D4BDAF;
+        background-color: #ffffff;
     }
 
     .button:disabled {
