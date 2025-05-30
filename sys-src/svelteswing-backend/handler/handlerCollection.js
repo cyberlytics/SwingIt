@@ -4,3 +4,4 @@ export { loginUserHandler } from './loginUserHandler.js';
 
 // lobby management
 export { createLobbyHandler } from './createLobbyHandler.js';
+export { searchLobbysHandler } from './searchLobbysHandler.js';

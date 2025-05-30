@@ -1,7 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { loginUserHandler } from "../handler/loginUserHandler.js";  
-
-import { connection } from "../db/db.js";      
+import { loginUserHandler } from "../handler/loginUserHandler.js";     
 
 vi.mock("../db/db.js", () => ({
   connection: {
