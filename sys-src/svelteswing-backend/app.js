@@ -1,5 +1,4 @@
 import express from "express";
-
 import * as handler from "./handler/handlerCollection.js";
 
 const PORT = process.env.BACKEND_PORT;
@@ -13,13 +12,10 @@ app.get("/api/hello", (req, res) => {
   })
 });
 
-//GET
-
-
-//POST
 app.post("/api/registerUser", handler.registerUserHandler);
 app.post("/api/loginUser", handler.loginUserHandler);
-app.post("/api/searchLobbys", handler.searchLobbysHandler);
+app.post("/api/createLobby", handler.createLobbyHandler);
+app.post("/api/createLobby", handler.createLobbyHandler);
 
 app.listen(
   PORT,
