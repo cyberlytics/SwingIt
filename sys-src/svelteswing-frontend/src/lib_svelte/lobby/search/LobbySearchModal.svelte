@@ -31,8 +31,9 @@
 <style>
     .modal-container {
         position: fixed;
-        top: 0;
-        left: 0;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
         width: 80%;
         height: 80%;
         background-color: rgba(169, 243, 154, 0.623);

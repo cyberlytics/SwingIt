@@ -58,7 +58,7 @@
     }
 
     .secondary {
-        background-color: #c4b5a7;
+        background-color: #D4BDAF;
     }
 
     .button:disabled {

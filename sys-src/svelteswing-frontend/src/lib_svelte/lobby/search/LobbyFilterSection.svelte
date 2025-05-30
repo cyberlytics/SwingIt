@@ -43,7 +43,7 @@
         padding: 0.5rem;
         border-radius: 5px;
         border: 1px solid #ccc;
-        background-color: #ffead8;
+        background-color: #ffffff;
         color: black;
     }
 </style>
