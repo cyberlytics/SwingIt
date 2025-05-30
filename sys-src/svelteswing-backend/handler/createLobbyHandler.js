@@ -29,8 +29,6 @@ async function generateUniqueCode() {
 export async function createLobbyHandler(req, res) {
   const { name } = req.body || {};
 
-  console.log("createLobbyHandler body:", req.body);
-
   // basic validation
   if (!name) {
     return res.status(400).json({ error: "Request has no body." });
