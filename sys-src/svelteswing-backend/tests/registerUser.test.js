@@ -1,8 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { registerUserHandler } from "../handler/registerUserHandler.js";  
 
-import { connection } from "../db/db.js";      
-
 vi.mock("../db/db.js", () => ({
   connection: {
     query: vi.fn(),

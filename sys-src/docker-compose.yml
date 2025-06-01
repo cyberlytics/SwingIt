@@ -1,5 +1,6 @@
 services:
   backend:
+    command: sh -c "npm run db:migrate && npm run dev"
     build:
       context: ./svelteswing-backend
       dockerfile: Dockerfile

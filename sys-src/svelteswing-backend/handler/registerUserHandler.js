@@ -23,7 +23,7 @@ export function registerUserHandler(req, res) {
                                .update(req.body.password)
                                .digest("base64");
 
-  connection.query("INSERT INTO users (username, password) VALUES (?, ?)", [username, hashedPassword], (err) => {
+  connection.query("INSERT INTO user (username, password) VALUES (?, ?)", [username, hashedPassword], (err) => {
     if (err) {
       return res.status(500).json({ message: "Cannot register user", error: err });
     }
