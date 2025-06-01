@@ -134,7 +134,7 @@
 
 <style>
     .container {
-        background-color: rgb(255, 255, 255);
+        background-color: rgb(117, 84, 58);
         padding: 3rem;
         border-radius: 8px;
         width: 300px;

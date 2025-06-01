@@ -2,18 +2,16 @@
     import Button from "../ui/Button.svelte";
 
 
-    let { options, transition } = $props()
-    
+    let { options } = $props()
     
 </script>
 
 
 <div class="side-menu">
-    {#each options as option }
-        <button onclick="{transition(option)}">
-            {option}
-        </button>
-    {/each}
+    <button onclick="{() => options.searchLobby()}">Browse Lobbies</button>
+    <button onclick="{() => options.createLobby()}">Create Lobby</button>
+    <button onclick="{() => options.options()}">Options</button>
+    <button onclick="{() => options.logout()}">Logout</button>
 </div>
 
 

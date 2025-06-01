@@ -2,43 +2,20 @@
     import Menu from "./HomeMenu.svelte";
     import Profile from "./HomeProfile.svelte";
     import LobbySearchModal from "../lobby/search/LobbySearchModal.svelte";
+    import AuthManager from "../authentication/AuthManager.svelte";
 
-    const OPTIONS = [ 
-        "Browse Games", 
-        "Create Game", 
-        "Options", 
-        "Logout" 
-    ]
+    let { logout } = $props()
 
-    let widgetCollection = {
-        homeWidget: [
-            Menu
-        ],
-        lobbySearchWidget: [
-            LobbySearchModal
-        ],
+    // Default home widget
+    let currentWidgets = $state([Menu])
+
+    const OPTIONS = { 
+        home:           ()=>{currentWidgets=[Menu]},
+        searchLobby:    ()=>{currentWidgets=[LobbySearchModal]},
+        createLobby:    ()=>{currentWidgets=[LobbySearchModal]},
+        options:        ()=>{currentWidgets=[LobbySearchModal]}, 
+        logout:         ()=>{logout()}
     }
-
-    // Defautl home widget
-    let currentWidgets = $state(widgetCollection.homeWidget)
-
-    function transistionTo(widgets) {
-        switch(widgets) {
-            case OPTIONS[0]:{
-                currentWidgets = widgetCollection.lobbySearchWidget
-            }
-            case OPTIONS[1]:{
-                currentWidgets = widgetCollection.lobbySearchWidget
-            }
-            case OPTIONS[2]:{
-                currentWidgets = widgetCollection.lobbySearchWidget
-            }
-            case OPTIONS[3]:{
-                currentWidgets = widgetCollection.lobbySearchWidget
-            }
-        }
-    }
-
 
 </script>
 
@@ -46,7 +23,7 @@
     <Profile/>
     {#each currentWidgets as widget}
         {@const Component = widget}
-        <Component options={OPTIONS} transition={transistionTo}/>
+        <Component options={OPTIONS}/>
     {/each}
 </div>
 

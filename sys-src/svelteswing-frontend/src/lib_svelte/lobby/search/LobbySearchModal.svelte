@@ -7,7 +7,7 @@
     let filters = $state({
         name: ''
     });
-    let { options, transition } = $props()
+    let { options } = $props()
     
 </script>
 
@@ -22,7 +22,7 @@
             </div>
         </div>
         <div class="button-container">
-            <Button variant="secondary" size="medium" handleClick={() => console.log('back')}>
+            <Button variant="secondary" size="medium" handleClick={() => options.home()}>
                 ← Back
             </Button>
             <Button variant="secondary" size="medium" handleClick={() => console.log('back')}>

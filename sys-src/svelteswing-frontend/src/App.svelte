@@ -28,7 +28,7 @@
       <AuthManager onSuccess={showHome} userData={userData}/>
     </div>
   {:else}
-    <HomeScreenManager/>
+    <HomeScreenManager logout={() => {isAuthenticated = false}}/>
   {/if}
 
 
