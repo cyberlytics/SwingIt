@@ -1,8 +1,7 @@
 <script>
-    let filters = $state({
-        name: '',
-        friendsOnly: false
-    });
+
+    const { filters = $bindable()} = $props(); 
+
 </script>
 
 <div class="filter-container">
@@ -21,12 +20,16 @@
         <label>
             <input 
                 type="checkbox" 
-                bind:checked={filters.friendsOnly}
+                
             >
             Friends
         </label>
     </div>
 </div>
+
+<!-- 
+bind:checked={filters.friendsOnly}
+ -->
 
 <style>
     .filter-container {

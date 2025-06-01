@@ -15,7 +15,7 @@ app.get("/api/hello", (req, res) => {
 app.post("/api/registerUser", handler.registerUserHandler);
 app.post("/api/loginUser", handler.loginUserHandler);
 app.post("/api/createLobby", handler.createLobbyHandler);
-app.post("/api/createLobby", handler.createLobbyHandler);
+app.post("/api/searchLobby", handler.searchLobbysHandler);
 
 app.listen(
   PORT,

@@ -2,16 +2,21 @@
     import LobbyListSection from "./LobbyListSection.svelte";
     import LobbyFilterSection from "./LobbyFilterSection.svelte";
     import Button from "../../ui/Button.svelte";
+
+    let filters = $state({
+        name: ''
+    });
+    
 </script>
 
 <div class="modal-container">
     <div class="modal-content">
         <div class="sections-container">
             <div class="list-section">
-                <LobbyListSection/>
+                <LobbyListSection filters={filters}/>
             </div>
             <div class="filter-section">
-                <LobbyFilterSection/>
+                <LobbyFilterSection bind:filters={filters}/>
             </div>
         </div>
         <div class="button-container">

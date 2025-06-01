@@ -1,13 +1,37 @@
 <script>
     import LobbyCard from './LobbyCard.svelte';
-    
-    let lobbies = $state([
-        { name: 'Lobby 1', currentPlayers: 3, maxPlayers: 4 },
-        { name: 'Lobby 2', currentPlayers: 0, maxPlayers: 4 },
-    ]);
+    import { searchLobbies } from '../../services/lobbyService';
+    import { onMount } from 'svelte';
+
+    const { filters } = $props();
+
+    let lobbies = $state([]);
+    let error = $state(null);
+
+    async function loadLobbies() {
+        try {
+            lobbies = await searchLobbies(filters);
+        } catch (e) {
+            error = 'Fehler beim Laden der Lobbies';
+            console.error(e);
+        }
+    }
+
+    onMount(() => {
+        loadLobbies();
+    });
+
+    $effect(() => {
+        loadLobbies();
+    });
+
 </script>
 
 <div class="lobby-list">
+    {#if error}
+        <div class="error">{error}</div>
+    {/if}
+    
     {#each lobbies as lobby}
         <LobbyCard {lobby}/>
     {/each}
