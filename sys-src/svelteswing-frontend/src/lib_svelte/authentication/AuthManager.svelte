@@ -2,14 +2,14 @@
 <script>
     import InputComponent from "./InputComponent.svelte";
     import { getContext } from "svelte";
-    import { apiRequest } from "../requests.svelte"
+    import { apiRequest } from "../requests"
 
-    let { onSuccess, token = $bindable() } = $props()
+    let { onSuccess, userData = $bindable() } = $props()
 
     const host = getContext("HOST")
     const endpoints = getContext("ENDPOINTS")
 
-    let userData = $state({
+    let userInput = $state({
         username: "",
         password: "",
     })
@@ -24,15 +24,15 @@
     // this effect is called every time the data inside changes
     // if the user makes a input this revalidates the input to toggle the submit button
     $effect(() => {
-        if (userData.username == "")   {
+        if (userInput.username == "")   {
             isSubmitEnabled = false
             return
         }
-        if (userData.password == "")   {
+        if (userInput.password == "")   {
             isSubmitEnabled = false
             return
         }
-        if (!isLogin && userData.password != repeatedPassword) {
+        if (!isLogin && userInput.password != repeatedPassword) {
             isSubmitEnabled = false
             return
         }
@@ -45,17 +45,20 @@
             const data = await apiRequest(host + endpoints.login, {
                 method: "POST",
                 body: JSON.stringify({
-                    "username": userData.username,
-                    "password": userData.password, 
+                    "username": userInput.username,
+                    "password": userInput.password, 
                 })
             })
-            token = data        
-            console.log(token)
+            userData.username = userInput.username
+            userData.token = data.token        
+            console.log(data)
+            onSuccess()
         }
         catch(error) {
             console.log(error)
         }
         isSubmitEnabled = true
+        onSuccess()
     }
 
     async function registerUser() {
@@ -64,11 +67,14 @@
             const data = await apiRequest(host + endpoints.registration, {
                 method: "POST",
                 body: JSON.stringify({
-                    "username": userData.username,
-                    "password": userData.password, 
+                    "username": userInput.username,
+                    "password": userInput.password, 
                 })
             })
             console.log(data)
+
+            // logs the user in on sucessfull registration
+            loginUser()
         }
         catch(error) {
            console.log(error) 
@@ -77,8 +83,8 @@
     }
 
     function clearInput() {
-        userData.username = ""
-        userData.password = ""
+        userInput.username = ""
+        userInput.password = ""
         repeatedPassword = ""
     }
 
@@ -91,8 +97,8 @@
 
     <div>
         <form>
-            <InputComponent bind:userInput={userData.username} title="Username" type="text"/>
-            <InputComponent bind:userInput={userData.password} title="Password" type="password"/>
+            <InputComponent bind:userInput={userInput.username} title="Username" type="text"/>
+            <InputComponent bind:userInput={userInput.password} title="Password" type="password"/>
         </form>
             <button 
                 class="submit-button" 
@@ -112,9 +118,9 @@
 
     <div>
         <form>
-            <InputComponent bind:userInput={userData.username} title="Username" type="text"/>
+            <InputComponent bind:userInput={userInput.username} title="Username" type="text"/>
             <InputComponent bind:userInput={repeatedPassword} title="Password" type="password"/>
-            <InputComponent bind:userInput={userData.password} title="Repeat Password" type="password"/>
+            <InputComponent bind:userInput={userInput.password} title="Repeat Password" type="password"/>
         </form>
 
             <button 

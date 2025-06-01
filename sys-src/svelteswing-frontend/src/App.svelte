@@ -1,14 +1,17 @@
 <script>
   import AuthManager from './lib_svelte/authentication/AuthManager.svelte';
   import HomeScreenManager from './lib_svelte/home/HomeScreenManager.svelte';
+  import { BACKEND_DATA } from './lib_svelte/requests';
   import { setContext } from 'svelte';
-  import { BACKEND_DATA } from './lib_svelte/requests.svelte';
 
-  let jwt_token = $state()
+  let userData = $state({
+    username: "",
+    token: ""
+  })
 
   setContext("HOST", BACKEND_DATA.host)
   setContext("ENDPOINTS", BACKEND_DATA.endpoints)
-  setContext("JWT_TOKEN", jwt_token)
+  setContext("USER_DATA", userData)
 
   let isAuthenticated = $state(false)
 
@@ -23,7 +26,7 @@
   {#if isAuthenticated == false}
     <h1>Svelte Swing</h1>
     <div class="auth">
-      <AuthManager onSuccess={showHome} token={jwt_token}/>
+      <AuthManager onSuccess={showHome} userData={userData}/>
     </div>
   {:else}
     <HomeScreenManager/>
