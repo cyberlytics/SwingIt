@@ -1,11 +1,13 @@
 
 <script>
     import InputComponent from "./InputComponent.svelte";
+    import { getContext } from "svelte";
+    import { apiRequest } from "../requests.svelte"
 
-    let backendData = $props()
-    const HEADERS = {
-        "Content-Type": "Application/json",
-    }
+    let { onSuccess, token = $bindable() } = $props()
+
+    const host = getContext("HOST")
+    const endpoints = getContext("ENDPOINTS")
 
     let userData = $state({
         username: "",
@@ -39,31 +41,38 @@
 
     async function loginUser() {
         isSubmitEnabled = false
-        await fetch(backendData.host + backendData.endpoints.login, {
-            method: "POST",
-            headers: HEADERS,
-            body: JSON.stringify(userData)
-        })
-        .then((resp) => {
-            console.log(resp.status, resp.json())
-        }).catch((error) => {
+        try {
+            const data = await apiRequest(host + endpoints.login, {
+                method: "POST",
+                body: JSON.stringify({
+                    "username": userData.username,
+                    "password": userData.password, 
+                })
+            })
+            token = data        
+            console.log(token)
+        }
+        catch(error) {
             console.log(error)
-        })
+        }
         isSubmitEnabled = true
     }
 
     async function registerUser() {
         isSubmitEnabled = false
-        await fetch(backendData.host + backendData.endpoints.registration, {
-            method: "POST",
-            headers: HEADERS,
-            body: JSON.stringify(userData)
-        })
-        .then((resp) => {
-            console.log(resp.status, resp.json())
-        }).catch((error) => {
-            console.log(error)
-        })
+        try {
+            const data = await apiRequest(host + endpoints.registration, {
+                method: "POST",
+                body: JSON.stringify({
+                    "username": userData.username,
+                    "password": userData.password, 
+                })
+            })
+            console.log(data)
+        }
+        catch(error) {
+           console.log(error) 
+        }
         isSubmitEnabled = true
     }
 
@@ -76,7 +85,7 @@
 </script>
 
 
-<div>
+<div class="container">
     <!-- decides what form to show -->
     {#if isLogin}
 
@@ -126,6 +135,13 @@
 
 
 <style>
+    .container {
+        background-color: rgb(255, 255, 255);
+        padding: 3rem;
+        border-radius: 8px;
+        width: 300px;
+    }
+
     .switch-form-text {
         color: rgb(112, 112, 112);
     }
