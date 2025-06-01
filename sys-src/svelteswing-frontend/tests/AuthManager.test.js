@@ -21,8 +21,8 @@ test('renders login form initially', () => {
   render(AuthManager, {
     props: {
       backendData: {
-        host: 'http://localhost:8080',
-        endpoints: { login: '/login', registration: '/register' },
+        host: 'http://localhost',
+        endpoints: { login: '/api/login', registration: '/api/register' },
       },
     },
   });
@@ -38,8 +38,8 @@ test('switches to registration form when "Sign up" button is clicked', async () 
   render(AuthManager, {
     props: {
       backendData: {
-        host: 'http://localhost:8080',
-        endpoints: { login: '/login', registration: '/register' },
+        host: 'http://localhost',
+        endpoints: { login: '/api/login', registration: '/api/register' },
       },
     },
   });
@@ -57,8 +57,8 @@ test('submit button is disabled initially and enabled when fields are valid (log
   render(AuthManager, {
     props: {
       backendData: {
-        host: 'http://localhost:8080',
-        endpoints: { login: '/login', registration: '/register' },
+        host: 'http://localhost',
+        endpoints: { login: '/api/login', registration: '/api/register' },
       },
     },
   });
@@ -88,8 +88,8 @@ test.skip('calls loginUser function with correct data on sign in', async () => {
   render(AuthManager, {
     props: {
       backendData: {
-        host: 'http://localhost:8080',
-        endpoints: { login: '/login', registration: '/register' },
+        host: 'http://localhost',
+        endpoints: { login: '/api/login', registration: '/api/register' },
       },
     },
   });
@@ -107,19 +107,21 @@ test.skip('calls loginUser function with correct data on sign in', async () => {
   // Click the button, which sets `promise`
   await userEvent.click(signInButton);
 
-  const reEnabledSignInButton = await screen.findByRole('button', { name: 'Sign in', enabled: true });
-  expect(reEnabledSignInButton).toBeEnabled(); // Ensure it's re-enabled after the promise resolves
+  expect(signInButton).toBeDisabled();
 
-  expect(mockFetch).toHaveBeenCalledTimes(1);
+ expect(mockFetch).toHaveBeenCalledTimes(1);
 
   expect(mockFetch).toHaveBeenCalledWith(
-    'http://localhost:8080/login',
+    'http://localhost/api/login',
     expect.objectContaining({
       method: 'POST',
       headers: { 'Content-Type': 'Application/json' },
       body: JSON.stringify({ username: 'testuser', password: 'testpassword' }),
     })
   );
+
+  const reEnabledSignInButton = await screen.findByRole('button', { name: 'Sign in', enabled: true });
+  expect(reEnabledSignInButton).toBeEnabled(); // Ensure it's re-enabled after the promise resolves
 });
 
 test.skip('calls registerUser function with correct data on sign up', async () => {
@@ -127,8 +129,8 @@ test.skip('calls registerUser function with correct data on sign up', async () =
   render(AuthManager, {
     props: {
       backendData: {
-        host: 'http://localhost:8080',
-        endpoints: { login: '/login', registration: '/register' },
+        host: 'http://localhost',
+        endpoints: { login: '/api/login', registration: '/api/register' },
       },
     },
   });
