@@ -17,32 +17,28 @@
     let isLogin = $state(true); 
 
     // toggle for submit button
-    let allFieldsValid = $state(false)
+    let isSubmitEnabled = $state(false)
 
     // this effect is called every time the data inside changes
     // if the user makes a input this revalidates the input to toggle the submit button
     $effect(() => {
         if (userData.username == "")   {
-            allFieldsValid = false
+            isSubmitEnabled = false
             return
         }
         if (userData.password == "")   {
-            allFieldsValid = false
+            isSubmitEnabled = false
             return
         }
         if (!isLogin && userData.password != repeatedPassword) {
-            allFieldsValid = false
+            isSubmitEnabled = false
             return
         }
-        allFieldsValid = true
+        isSubmitEnabled = true
     })
 
-    // the varaible is set to the promise coming from the async functions
-    // this way I can disable the buttons while awaiting the reponse from the server
-    let promise = $state()
-
-
     async function loginUser() {
+        isSubmitEnabled = false
         await fetch(backendData.host + backendData.endpoints.login, {
             method: "POST",
             headers: HEADERS,
@@ -53,9 +49,11 @@
         }).catch((error) => {
             console.log(error)
         })
+        isSubmitEnabled = true
     }
 
     async function registerUser() {
+        isSubmitEnabled = false
         await fetch(backendData.host + backendData.endpoints.registration, {
             method: "POST",
             headers: HEADERS,
@@ -66,6 +64,7 @@
         }).catch((error) => {
             console.log(error)
         })
+        isSubmitEnabled = true
     }
 
     function clearInput() {
@@ -86,17 +85,15 @@
             <InputComponent bind:userInput={userData.username} title="Username" type="text"/>
             <InputComponent bind:userInput={userData.password} title="Password" type="password"/>
         </form>
-        {#if allFieldsValid}
-            {#await promise}
-                <!-- disables the button while awaiting the response -->
-                <button disabled class="submit-button">Sign in</button>
-            {:then} 
-                <button class="submit-button" onclick={() => { promise = loginUser() }}>Sign in</button>
-            {/await}
-        {:else}
-            <button disabled class="submit-button">Sign in</button>
-        {/if}
-    
+            <button 
+                class="submit-button" 
+                disabled={!isSubmitEnabled}
+                onclick={async () => {
+                    await loginUser()
+                }}>
+                Sign in 
+            </button>     
+        
         <div class="switch-form-text">
             Don't have a Account? <button class="switch-form-button" onclick="{() => { isLogin = false; clearInput() }}">Sign up</button> 
         </div>
@@ -110,16 +107,15 @@
             <InputComponent bind:userInput={repeatedPassword} title="Password" type="password"/>
             <InputComponent bind:userInput={userData.password} title="Repeat Password" type="password"/>
         </form>
-        {#if allFieldsValid}
-            {#await promise}
-                <!-- disables the button while awaiting the response -->
-                <button disabled class="submit-button">Sign up</button>
-            {:then} 
-                <button class="submit-button" onclick={() => { promise = registerUser() }}>Sign up</button>
-            {/await}
-        {:else}
-            <button disabled class="submit-button">Sign up</button>
-        {/if}        
+
+            <button 
+                class="submit-button" 
+                disabled={!isSubmitEnabled}
+                onclick={async () => {
+                    await registerUser()
+                }}>
+                Sign up
+            </button>     
         <div class="switch-form-text">
             Already have a Account? <button class="switch-form-button" onclick="{() => { isLogin = true; clearInput() }}">Sign in</button> 
         </div>
@@ -130,6 +126,19 @@
 
 
 <style>
+    .switch-form-text {
+        color: rgb(112, 112, 112);
+    }
+    .switch-form-button {
+        color: blue;
+        background: none;
+        border: none;
+    }
+    .switch-form-button:hover {
+        cursor: pointer;
+        text-decoration: underline;
+    }
+
     .submit-button {
         color: aliceblue;
         border-radius: 8px;
@@ -153,18 +162,5 @@
         color: rgb(228, 228, 228);
         background-color: rgb(158, 158, 158);
         cursor: default;
-    }
-
-    .switch-form-text {
-        color: rgb(112, 112, 112);
-    }
-    .switch-form-button {
-        color: blue;
-        background: none;
-        border: none;
-    }
-    .switch-form-button:hover {
-        cursor: pointer;
-        text-decoration: underline;
     }
 </style>
