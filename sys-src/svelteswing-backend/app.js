@@ -15,8 +15,9 @@ app.get("/api/hello", (req, res) => {
 app.post("/api/registerUser", handler.registerUserHandler);
 app.post("/api/loginUser", handler.loginUserHandler);
 app.post("/api/createLobby", handler.createLobbyHandler);
+app.post("/api/createLobby", handler.createLobbyHandler);
 
 app.listen(
   PORT,
-  () => console.log(`Running on http://localhost:${PORT}`)
+  () => console.log(`Backend running on http://localhost:${PORT}`)
 );
