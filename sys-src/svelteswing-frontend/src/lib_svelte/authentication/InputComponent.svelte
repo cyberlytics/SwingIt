@@ -2,13 +2,17 @@
 
 let { title, type, userInput = $bindable() } = $props()
 
+const inputId = title
+        ? `input-${title.toLowerCase().replace(/\s/g, '-')}-${Math.random().toString(36).substring(2, 5)}`
+        : `input-${Math.random().toString(36).substring(2, 9)}`;
+
 
 </script>
 
 
 <div class="form-group">
-    <label for="TextInput">{title}</label>
-    <input bind:value={userInput} type="{type}" name="TextInput">
+    <label for="{inputId}">{title}</label>
+    <input bind:value={userInput} type="{type}" id="{inputId}" name="TextInput">
 </div>
 
 
