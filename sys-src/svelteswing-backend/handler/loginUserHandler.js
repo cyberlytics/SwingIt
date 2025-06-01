@@ -1,7 +1,16 @@
 import mysql from "mysql2";
 import crypto from "crypto";
+import jwt from "jsonwebtoken";
+import dotenv from "dotenv";
 
 import { connection } from "../db/db.js";
+
+dotenv.config();
+const JWT_SECRET = process.env.JWT_SECRET;
+
+if (!JWT_SECRET) {
+  throw new Error("Missing JWT_SECRET in .env");
+}
 
 export function loginUserHandler(req, res) {
   const { username, password } = req.body || {};
@@ -23,15 +32,20 @@ export function loginUserHandler(req, res) {
                                .update(req.body.password)
                                .digest("base64");
 
-  connection.query("SELECT password FROM users WHERE username=?", [username], (err, results) => {
+  connection.query("SELECT * FROM user WHERE username=?", [username], (err, results) => {
     if (err) {
       return res.status(500).json({ message: "Cannot find password of "+username, error: err });
     }
 
-    const matchedUser = results.find(row => row.password === hashedPassword);
+    const user = results[0];
 
-    if(matchedUser){
-        return res.send(200);
+    if(user.password === hashedPassword){
+        const token = jwt.sign(
+          { username: user.username },
+          JWT_SECRET,
+          { expiresIn: "1h" }
+        );
+        return res.status(200).json({token});
     }
     else{
         return res.send(401);

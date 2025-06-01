@@ -1,4 +1,8 @@
 import mysql from 'mysql2';
+import dotenv from 'dotenv';
+
+// Load .env from the parent directory
+dotenv.config({ path: '../.env' });
 
 const connection = mysql.createConnection({
   host: process.env.DB_HOST,
