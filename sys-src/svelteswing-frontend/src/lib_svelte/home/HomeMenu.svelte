@@ -1,18 +1,16 @@
 <script>
-    const OPTIONS = [ 
-        "Browse Games", 
-        "Create Game", 
-        "Options", 
-        "Logout" 
-    ]
+    import Button from "../ui/Button.svelte";
+
+
+    let { options, transition } = $props()
     
     
 </script>
 
 
 <div class="side-menu">
-    {#each OPTIONS as option }
-        <button>
+    {#each options as option }
+        <button onclick="{transition(option)}">
             {option}
         </button>
     {/each}
@@ -20,6 +18,19 @@
 
 
 <style>
+    .side-menu { 
+        position: fixed;
+        top: 0%;
+        left: 0%;
+        margin: 1%;
+        width: 40%;
+        border-radius: 10px;
+        background-color: rgb(115, 88, 69);
+        color: white;
+        padding: 2rem 1rem;
+        display: flex;
+        flex-direction: column;
+    }
     button {
         color: black;
         border-radius: 8px;
@@ -31,14 +42,6 @@
         cursor: pointer;
         transition: border-color 0.25s;
         margin-bottom: 1rem;
-    }
-    .side-menu { 
-        border-radius: 10px;
-        background-color: rgb(115, 88, 69);
-        color: white;
-        padding: 2rem 1rem;
-        display: flex;
-        flex-direction: column;
     }
     button:hover {
         background-color: rgb(221, 148, 106);

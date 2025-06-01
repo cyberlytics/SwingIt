@@ -1,7 +1,6 @@
 export async function searchLobbies(filters) {
     try {
         const response = await fetch('/api/searchLobby', {
-            method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
             },

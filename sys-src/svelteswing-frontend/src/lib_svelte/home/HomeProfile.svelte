@@ -19,6 +19,11 @@
 
 <style>
     .container {
+        position: fixed;
+        top: 0%;
+        right: 0%;
+        margin: 1%;
+        width: 40%;
         display: grid; 
         border-radius: 10px;
         place-items: center;

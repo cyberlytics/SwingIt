@@ -1,29 +1,52 @@
 <script>
-    import Menu from "./Menu.svelte";
-    import Profile from "./Profile.svelte";
+    import Menu from "./HomeMenu.svelte";
+    import Profile from "./HomeProfile.svelte";
+    import LobbySearchModal from "../lobby/search/LobbySearchModal.svelte";
+
+    const OPTIONS = [ 
+        "Browse Games", 
+        "Create Game", 
+        "Options", 
+        "Logout" 
+    ]
+
+    let widgetCollection = {
+        homeWidget: [
+            Menu
+        ],
+        lobbySearchWidget: [
+            LobbySearchModal
+        ],
+    }
+
+    // Defautl home widget
+    let currentWidgets = $state(widgetCollection.homeWidget)
+
+    function transistionTo(widgets) {
+        switch(widgets) {
+            case OPTIONS[0]:{
+                currentWidgets = widgetCollection.lobbySearchWidget
+            }
+            case OPTIONS[1]:{
+                currentWidgets = widgetCollection.lobbySearchWidget
+            }
+            case OPTIONS[2]:{
+                currentWidgets = widgetCollection.lobbySearchWidget
+            }
+            case OPTIONS[3]:{
+                currentWidgets = widgetCollection.lobbySearchWidget
+            }
+        }
+    }
+
+
 </script>
 
-<div class="container">
-    <div class="menu-container">
-        <Menu/>
-    </div>
-    <div class="profile-container">
-        <Profile/>
-    </div>
+<div>
+    <Profile/>
+    {#each currentWidgets as widget}
+        {@const Component = widget}
+        <Component options={OPTIONS} transition={transistionTo}/>
+    {/each}
 </div>
-<style>
-    .container {
-        display: grid; 
-        grid-template-columns: 1.2fr 0.8fr 1fr; 
-        grid-template-rows: 1fr;
-        gap: 0px 0px; 
-        grid-template-areas: 
-            "side-menu . profile"
-    }
-    .menu-container {
-        grid-area: side-menu; 
-    }
-    .profile-container {
-        grid-area: profile; 
-    }
-</style>
+

@@ -2,10 +2,12 @@
     import LobbyListSection from "./LobbyListSection.svelte";
     import LobbyFilterSection from "./LobbyFilterSection.svelte";
     import Button from "../../ui/Button.svelte";
+    import { slide } from "svelte/transition";
 
     let filters = $state({
         name: ''
     });
+    let { options, transition } = $props()
     
 </script>
 
@@ -36,7 +38,7 @@
 <style>
     .modal-container {
         position: fixed;
-        top: 50%;
+        top: 55%;
         left: 50%;
         transform: translate(-50%, -50%);
         width: 80%;
