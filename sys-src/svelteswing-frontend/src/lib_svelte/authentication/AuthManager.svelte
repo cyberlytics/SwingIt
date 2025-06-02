@@ -1,13 +1,15 @@
 
 <script>
     import InputComponent from "./InputComponent.svelte";
+    import { getContext } from "svelte";
+    import { apiRequest } from "../requests"
 
-    let backendData = $props()
-    const HEADERS = {
-        "Content-Type": "Application/json",
-    }
+    let { onSuccess, userData = $bindable() } = $props()
 
-    let userData = $state({
+    const host = getContext("HOST")
+    const endpoints = getContext("ENDPOINTS")
+
+    let userInput = $state({
         username: "",
         password: "",
     })
@@ -22,15 +24,15 @@
     // this effect is called every time the data inside changes
     // if the user makes a input this revalidates the input to toggle the submit button
     $effect(() => {
-        if (userData.username == "")   {
+        if (userInput.username == "")   {
             isSubmitEnabled = false
             return
         }
-        if (userData.password == "")   {
+        if (userInput.password == "")   {
             isSubmitEnabled = false
             return
         }
-        if (!isLogin && userData.password != repeatedPassword) {
+        if (!isLogin && userInput.password != repeatedPassword) {
             isSubmitEnabled = false
             return
         }
@@ -39,51 +41,64 @@
 
     async function loginUser() {
         isSubmitEnabled = false
-        await fetch(backendData.host + backendData.endpoints.login, {
-            method: "POST",
-            headers: HEADERS,
-            body: JSON.stringify(userData)
-        })
-        .then((resp) => {
-            console.log(resp.status, resp.json())
-        }).catch((error) => {
+        try {
+            const data = await apiRequest(host + endpoints.login, {
+                method: "POST",
+                body: JSON.stringify({
+                    "username": userInput.username,
+                    "password": userInput.password, 
+                })
+            })
+            userData.username = userInput.username
+            userData.token = data.token        
+            console.log(data)
+            onSuccess()
+        }
+        catch(error) {
             console.log(error)
-        })
+        }
         isSubmitEnabled = true
+        onSuccess()
     }
 
     async function registerUser() {
         isSubmitEnabled = false
-        await fetch(backendData.host + backendData.endpoints.registration, {
-            method: "POST",
-            headers: HEADERS,
-            body: JSON.stringify(userData)
-        })
-        .then((resp) => {
-            console.log(resp.status, resp.json())
-        }).catch((error) => {
-            console.log(error)
-        })
+        try {
+            const data = await apiRequest(host + endpoints.registration, {
+                method: "POST",
+                body: JSON.stringify({
+                    "username": userInput.username,
+                    "password": userInput.password, 
+                })
+            })
+            console.log(data)
+
+            // logs the user in on sucessfull registration
+            loginUser()
+        }
+        catch(error) {
+           console.log(error) 
+        }
         isSubmitEnabled = true
     }
 
     function clearInput() {
-        userData.username = ""
-        userData.password = ""
+        userInput.username = ""
+        userInput.password = ""
         repeatedPassword = ""
     }
 
 </script>
 
 
-<div>
+<div class="container">
     <!-- decides what form to show -->
     {#if isLogin}
 
     <div>
         <form>
-            <InputComponent bind:userInput={userData.username} title="Username" type="text"/>
-            <InputComponent bind:userInput={userData.password} title="Password" type="password"/>
+            <InputComponent bind:userInput={userInput.username} title="Username" type="text"/>
+            <InputComponent bind:userInput={userInput.password} title="Password" type="password"/>
         </form>
             <button 
                 class="submit-button" 
@@ -103,9 +118,9 @@
 
     <div>
         <form>
-            <InputComponent bind:userInput={userData.username} title="Username" type="text"/>
+            <InputComponent bind:userInput={userInput.username} title="Username" type="text"/>
             <InputComponent bind:userInput={repeatedPassword} title="Password" type="password"/>
-            <InputComponent bind:userInput={userData.password} title="Repeat Password" type="password"/>
+            <InputComponent bind:userInput={userInput.password} title="Repeat Password" type="password"/>
         </form>
 
             <button 
@@ -126,6 +141,13 @@
 
 
 <style>
+    .container {
+        background-color: rgb(255, 255, 255);
+        padding: 3rem;
+        border-radius: 8px;
+        width: 300px;
+    }
+
     .switch-form-text {
         color: rgb(112, 112, 112);
     }
