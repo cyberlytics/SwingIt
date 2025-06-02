@@ -1,13 +1,15 @@
 
 <script>
     import InputComponent from "./InputComponent.svelte";
+    import { getContext } from "svelte";
+    import { apiRequest } from "../requests"
 
-    let backendData = $props()
-    const HEADERS = {
-        "Content-Type": "Application/json",
-    }
+    let { onSuccess, userData = $bindable() } = $props()
 
-    let userData = $state({
+    const host = getContext("HOST")
+    const endpoints = getContext("ENDPOINTS")
+
+    let userInput = $state({
         username: "",
         password: "",
     })
@@ -17,86 +19,96 @@
     let isLogin = $state(true); 
 
     // toggle for submit button
-    let allFieldsValid = $state(false)
+    let isSubmitEnabled = $state(false)
 
     // this effect is called every time the data inside changes
     // if the user makes a input this revalidates the input to toggle the submit button
     $effect(() => {
-        if (userData.username == "")   {
-            allFieldsValid = false
+        if (userInput.username == "")   {
+            isSubmitEnabled = false
             return
         }
-        if (userData.password == "")   {
-            allFieldsValid = false
+        if (userInput.password == "")   {
+            isSubmitEnabled = false
             return
         }
-        if (!isLogin && userData.password != repeatedPassword) {
-            allFieldsValid = false
+        if (!isLogin && userInput.password != repeatedPassword) {
+            isSubmitEnabled = false
             return
         }
-        allFieldsValid = true
+        isSubmitEnabled = true
     })
 
-    // the varaible is set to the promise coming from the async functions
-    // this way I can disable the buttons while awaiting the reponse from the server
-    let promise = $state()
-
-
     async function loginUser() {
-        await fetch(backendData.host + backendData.endpoints.login, {
-            method: "POST",
-            headers: HEADERS,
-            body: JSON.stringify(userData)
-        })
-        .then((resp) => {
-            console.log(resp.status, resp.json())
-        }).catch((error) => {
+        isSubmitEnabled = false
+        try {
+            const data = await apiRequest(host + endpoints.login, {
+                method: "POST",
+                body: JSON.stringify({
+                    "username": userInput.username,
+                    "password": userInput.password, 
+                })
+            })
+            userData.username = userInput.username
+            userData.token = data.token        
+            console.log(data)
+            onSuccess()
+        }
+        catch(error) {
             console.log(error)
-        })
+        }
+        isSubmitEnabled = true
+        onSuccess()
     }
 
     async function registerUser() {
-        await fetch(backendData.host + backendData.endpoints.registration, {
-            method: "POST",
-            headers: HEADERS,
-            body: JSON.stringify(userData)
-        })
-        .then((resp) => {
-            console.log(resp.status, resp.json())
-        }).catch((error) => {
-            console.log(error)
-        })
+        isSubmitEnabled = false
+        try {
+            const data = await apiRequest(host + endpoints.registration, {
+                method: "POST",
+                body: JSON.stringify({
+                    "username": userInput.username,
+                    "password": userInput.password, 
+                })
+            })
+            console.log(data)
+
+            // logs the user in on sucessfull registration
+            loginUser()
+        }
+        catch(error) {
+           console.log(error) 
+        }
+        isSubmitEnabled = true
     }
 
     function clearInput() {
-        userData.username = ""
-        userData.password = ""
+        userInput.username = ""
+        userInput.password = ""
         repeatedPassword = ""
     }
 
 </script>
 
 
-<div>
+<div class="container">
     <!-- decides what form to show -->
     {#if isLogin}
 
     <div>
         <form>
-            <InputComponent bind:userInput={userData.username} title="Username" type="text"/>
-            <InputComponent bind:userInput={userData.password} title="Password" type="password"/>
+            <InputComponent bind:userInput={userInput.username} title="Username" type="text"/>
+            <InputComponent bind:userInput={userInput.password} title="Password" type="password"/>
         </form>
-        {#if allFieldsValid}
-            {#await promise}
-                <!-- disables the button while awaiting the response -->
-                <button disabled class="submit-button">Sign in</button>
-            {:then} 
-                <button class="submit-button" onclick={() => { promise = loginUser() }}>Sign in</button>
-            {/await}
-        {:else}
-            <button disabled class="submit-button">Sign in</button>
-        {/if}
-    
+            <button 
+                class="submit-button" 
+                disabled={!isSubmitEnabled}
+                onclick={async () => {
+                    await loginUser()
+                }}>
+                Sign in 
+            </button>     
+        
         <div class="switch-form-text">
             Don't have a Account? <button class="switch-form-button" onclick="{() => { isLogin = false; clearInput() }}">Sign up</button> 
         </div>
@@ -106,20 +118,19 @@
 
     <div>
         <form>
-            <InputComponent bind:userInput={userData.username} title="Username" type="text"/>
+            <InputComponent bind:userInput={userInput.username} title="Username" type="text"/>
             <InputComponent bind:userInput={repeatedPassword} title="Password" type="password"/>
-            <InputComponent bind:userInput={userData.password} title="Repeat Password" type="password"/>
+            <InputComponent bind:userInput={userInput.password} title="Repeat Password" type="password"/>
         </form>
-        {#if allFieldsValid}
-            {#await promise}
-                <!-- disables the button while awaiting the response -->
-                <button disabled class="submit-button">Sign up</button>
-            {:then} 
-                <button class="submit-button" onclick={() => { promise = registerUser() }}>Sign up</button>
-            {/await}
-        {:else}
-            <button disabled class="submit-button">Sign up</button>
-        {/if}        
+
+            <button 
+                class="submit-button" 
+                disabled={!isSubmitEnabled}
+                onclick={async () => {
+                    await registerUser()
+                }}>
+                Sign up
+            </button>     
         <div class="switch-form-text">
             Already have a Account? <button class="switch-form-button" onclick="{() => { isLogin = true; clearInput() }}">Sign in</button> 
         </div>
@@ -130,6 +141,26 @@
 
 
 <style>
+    .container {
+        background-color: rgb(255, 255, 255);
+        padding: 3rem;
+        border-radius: 8px;
+        width: 300px;
+    }
+
+    .switch-form-text {
+        color: rgb(112, 112, 112);
+    }
+    .switch-form-button {
+        color: blue;
+        background: none;
+        border: none;
+    }
+    .switch-form-button:hover {
+        cursor: pointer;
+        text-decoration: underline;
+    }
+
     .submit-button {
         color: aliceblue;
         border-radius: 8px;
@@ -153,18 +184,5 @@
         color: rgb(228, 228, 228);
         background-color: rgb(158, 158, 158);
         cursor: default;
-    }
-
-    .switch-form-text {
-        color: rgb(112, 112, 112);
-    }
-    .switch-form-button {
-        color: blue;
-        background: none;
-        border: none;
-    }
-    .switch-form-button:hover {
-        cursor: pointer;
-        text-decoration: underline;
     }
 </style>
