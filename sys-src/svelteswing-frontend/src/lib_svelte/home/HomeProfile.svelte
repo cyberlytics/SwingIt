@@ -28,7 +28,7 @@
         border-radius: 10px;
         place-items: center;
         font-size: 2em;
-        background-color: rgb(115, 88, 69);
+        background-color: rgb(117, 84, 58);
         grid-template-columns: 1.4fr 0.6fr; 
         grid-template-rows: 1fr;
         gap: 0px 0px; 

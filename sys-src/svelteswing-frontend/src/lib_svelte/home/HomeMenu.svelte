@@ -23,7 +23,7 @@
         margin: 1%;
         width: 40%;
         border-radius: 10px;
-        background-color: rgb(115, 88, 69);
+        background-color: rgb(117, 84, 58);
         color: white;
         padding: 2rem 1rem;
         display: flex;
