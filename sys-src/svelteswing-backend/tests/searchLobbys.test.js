@@ -25,4 +25,16 @@ describe("searchLobbysHandler", () => {
     searchLobbysHandler(req, res);
     expect(res.status).toHaveBeenCalledWith(200);
   });
+
+  it("should return 400 if the filter is not a string", () => {
+    const req = {
+      body: {
+        filter: 1
+      },
+    };
+
+    const res = createMockResponse();
+    searchLobbysHandler(req, res);
+    expect(res.status).toHaveBeenCalledWith(400);
+  });
 });
