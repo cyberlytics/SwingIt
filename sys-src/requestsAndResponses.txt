@@ -22,6 +22,10 @@ Endpoint "/api/loginUser":
 
 Endpoint "/api/searchLobbys":
     takes: filter (name of lobby [optional])
+        like:
+        {
+            "filter": "lobbyname"
+        }
     sends: json
         like: 
         {
