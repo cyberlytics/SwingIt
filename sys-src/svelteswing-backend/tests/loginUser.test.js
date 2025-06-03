@@ -51,4 +51,17 @@ describe("loginUserHandler", () => {
     loginUserHandler(req, res);
     expect(res.status).toHaveBeenCalledWith(400);
   });
+
+  it("should return 200 if a user can be logged in", () => {
+    const req = {
+      body: {
+        username: "test",
+        password: "test",
+      },
+    };
+
+    const res = createMockResponse();
+    loginUserHandler(req, res);
+    expect(res.status).toHaveBeenCalledWith(200);
+  });
 });

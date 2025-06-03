@@ -43,4 +43,19 @@ describe("registerUserHandler", () => {
     registerUserHandler(req, res);
     expect(res.status).toHaveBeenCalledWith(400);
   });
+
+  it("should return 200 if a user can be registered", () => {
+    const req = {
+      body: {
+        username: "test",
+        password: "test",
+      },
+    };
+
+    //TODO: soll mit der gemockten DB interagieren können
+
+    const res = createMockResponse();
+    registerUserHandler(req, res);
+    expect(res.status).toHaveBeenCalledWith(200);
+  });
 });
