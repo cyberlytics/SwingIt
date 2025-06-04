@@ -12,7 +12,7 @@ export function authHandler(req, res) {
   try {
     const user = jwt.verify(token, JWT_SECRET);
     req.username = user;
-    next(); //fuehrt zu eigentlichem Endpoint
+    next(); 
   } 
   catch (err) {
     return res.status(401);
