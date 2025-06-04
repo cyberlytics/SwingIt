@@ -16,20 +16,19 @@
         >
     </div>
 
+    <!--
     <div class="filter-group">
         <label>
             <input 
                 type="checkbox" 
-                
+                bind:checked={filters.friendsOnly}
             >
             Friends
         </label>
     </div>
-</div>
+    -->
 
-<!-- 
-bind:checked={filters.friendsOnly}
- -->
+</div>
 
 <style>
     .filter-container {

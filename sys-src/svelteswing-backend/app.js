@@ -16,6 +16,7 @@ app.post("/api/registerUser", handler.registerUserHandler);
 app.post("/api/loginUser", handler.loginUserHandler);
 app.post("/api/createLobby", handler.createLobbyHandler);
 app.post("/api/searchLobby", handler.searchLobbysHandler);
+app.get("/api/playerCount", handler.playerCountHandler); 
 
 app.listen(
   PORT,

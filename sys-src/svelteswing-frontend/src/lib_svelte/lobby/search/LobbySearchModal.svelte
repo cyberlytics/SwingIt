@@ -8,14 +8,38 @@
         name: ''
     });
     let { options } = $props()
+
+    let selectedLobbyId = $state(null); 
     
+    let reloadLobbiesCallback = null;
+
+    function setReloadCallback(callback) {
+        reloadLobbiesCallback = callback;
+    }
+
+    function handleRefresh() {
+        if (reloadLobbiesCallback) {
+            reloadLobbiesCallback(); 
+        }
+    }
+
+    function handleLobbySelectionFromChild(newSelectedId) {
+        selectedLobbyId = newSelectedId;
+    }
+
+    function handleJoinLobby() {
+        if (selectedLobbyId) {
+            console.log('Joining lobby with ID:', selectedLobbyId);
+        }
+    }
+     
 </script>
 
 <div class="modal-container">
     <div class="modal-content">
         <div class="sections-container">
             <div class="list-section">
-                <LobbyListSection filters={filters}/>
+                <LobbyListSection filters={filters} onReload={setReloadCallback} selectedLobbyId={selectedLobbyId} onSelectLobby={handleLobbySelectionFromChild}/>
             </div>
             <div class="filter-section">
                 <LobbyFilterSection bind:filters={filters}/>
@@ -25,10 +49,10 @@
             <Button variant="secondary" size="medium" handleClick={() => options.home()}>
                 ← Back
             </Button>
-            <Button variant="secondary" size="medium" handleClick={() => console.log('back')}>
+            <Button variant="secondary" size="medium" handleClick={handleRefresh}>
                 Refresh
             </Button>
-            <Button variant="primary" size="large" width="large" disabled handleClick={() => console.log('back')}>
+            <Button variant="primary" size="large" width="large" disabled={!selectedLobbyId} handleClick={handleJoinLobby}>
                 JOIN
             </Button>
         </div>
@@ -45,7 +69,7 @@
         height: 80%;
         max-width: 1200px;
         max-height: 80vh;
-        background-color: rgba(169, 243, 154, 0.623);
+        background-color: #a9f39a9f;
         z-index: 1000;
         display: flex;
         justify-content: center;

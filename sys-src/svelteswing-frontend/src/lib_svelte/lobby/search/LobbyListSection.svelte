@@ -4,7 +4,7 @@
     import { onMount } from 'svelte';
     import { getContext } from 'svelte';
 
-    const { filters } = $props();
+    const { filters, onReload, selectedLobbyId, onSelectLobby } = $props();
 
     let backendData = getContext("BACKEND_DATA")
     let userData = getContext("USER_DATA")
@@ -21,12 +21,35 @@
                 }
             });
             lobbies = data.results
+
+            const playerCountResponse = await apiRequest(backendData.host + backendData.endpoints.playerCount, { 
+                method: 'GET',
+                headers: {
+                    "Authentication": `Bearer ${userData.token}` 
+                }
+            });
+
+            const playerCountMap = {};
+            playerCountResponse.results.forEach(item => {
+                playerCountMap[item.lobby_id] = item.player_count; 
+            });
+
+            lobbies = lobbies.map(lobby => ({
+                ...lobby,
+                player_count: playerCountMap[lobby.id] || 0 
+            }));
+
         } catch (e) {
             error = 'Fehler beim Laden der Lobbies';
             console.error(e);
         }
     }
 
+    function handleLobbySelection(lobbyId) {
+        const newSelectedId = selectedLobbyId === lobbyId ? null : lobbyId;
+        onSelectLobby(newSelectedId); 
+        console.log("Lobby selected/deselected (via prop):", newSelectedId);
+    }
     onMount(() => {
         loadLobbies();
     });
@@ -34,6 +57,12 @@
     $effect(() => {
         loadLobbies();
     });
+
+    if (onReload) {
+        $effect(() => {
+            onReload(loadLobbies);
+        });
+    }
 
 </script>
 
@@ -43,7 +72,11 @@
     {/if}
     
     {#each lobbies as lobby}
-        <LobbyCard {lobby}/>
+        <LobbyCard
+            {lobby}
+            isSelected={lobby.id === selectedLobbyId}
+            onSelect={() => handleLobbySelection(lobby.id)}
+        />
     {/each}
 </div>
 

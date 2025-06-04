@@ -3,7 +3,8 @@ export const BACKEND_DATA = {
   endpoints: {
     login: "/api/loginUser",
     registration: "/api/registerUser",
-    searchLobbys: "/api/searchLobby"
+    searchLobbys: "/api/searchLobby",
+    playerCount: "/api/playerCount"
   }
 }
 

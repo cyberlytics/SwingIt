@@ -57,7 +57,6 @@
             console.log(error)
         }
         isSubmitEnabled = true
-        onSuccess()
     }
 
     async function registerUser() {
