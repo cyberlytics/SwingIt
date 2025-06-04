@@ -1,7 +1,7 @@
 <script>
   import AuthManager from './lib_svelte/authentication/AuthManager.svelte';
   import HomeScreenManager from './lib_svelte/home/HomeScreenManager.svelte';
-  import { BACKEND_DATA } from './lib_svelte/requests';
+  import { BACKEND_DATA } from './lib_svelte/services/requests';
   import { setContext } from 'svelte';
 
   let userData = $state({
@@ -9,8 +9,7 @@
     token: ""
   })
 
-  setContext("HOST", BACKEND_DATA.host)
-  setContext("ENDPOINTS", BACKEND_DATA.endpoints)
+  setContext("BACKEND_DATA", BACKEND_DATA)
   setContext("USER_DATA", userData)
 
   let isAuthenticated = $state(false)
@@ -29,7 +28,7 @@
       <AuthManager onSuccess={showHome} userData={userData}/>
     </div>
   {:else}
-    <HomeScreenManager/>
+    <HomeScreenManager logout={() => {isAuthenticated = false}}/>
   {/if}
 
 

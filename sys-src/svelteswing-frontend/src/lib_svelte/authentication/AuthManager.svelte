@@ -2,12 +2,12 @@
 <script>
     import InputComponent from "./InputComponent.svelte";
     import { getContext } from "svelte";
-    import { apiRequest } from "../requests"
+    import { apiRequest } from "../services/requests"
+    import Button from "../ui/Button.svelte";
 
     let { onSuccess, userData = $bindable() } = $props()
 
-    const host = getContext("HOST")
-    const endpoints = getContext("ENDPOINTS")
+    const backendData = getContext("BACKEND_DATA")
 
     let userInput = $state({
         username: "",
@@ -42,7 +42,7 @@
     async function loginUser() {
         isSubmitEnabled = false
         try {
-            const data = await apiRequest(host + endpoints.login, {
+            const data = await apiRequest(backendData.host + backendData.endpoints.login, {
                 method: "POST",
                 body: JSON.stringify({
                     "username": userInput.username,
@@ -51,20 +51,18 @@
             })
             userData.username = userInput.username
             userData.token = data.token        
-            console.log(data)
             onSuccess()
         }
         catch(error) {
             console.log(error)
         }
         isSubmitEnabled = true
-        onSuccess()
     }
 
     async function registerUser() {
         isSubmitEnabled = false
         try {
-            const data = await apiRequest(host + endpoints.registration, {
+            const data = await apiRequest(backendData.host + backendData.endpoints.registration, {
                 method: "POST",
                 body: JSON.stringify({
                     "username": userInput.username,
@@ -100,14 +98,11 @@
             <InputComponent bind:userInput={userInput.username} title="Username" type="text"/>
             <InputComponent bind:userInput={userInput.password} title="Password" type="password"/>
         </form>
-            <button 
-                class="submit-button" 
-                disabled={!isSubmitEnabled}
-                onclick={async () => {
+            <Button disabled={!isSubmitEnabled} variant="primary" size="medium" handleClick={async () => {
                     await loginUser()
                 }}>
-                Sign in 
-            </button>     
+                Sign in
+            </Button>
         
         <div class="switch-form-text">
             Don't have a Account? <button class="switch-form-button" onclick="{() => { isLogin = false; clearInput() }}">Sign up</button> 
@@ -122,15 +117,11 @@
             <InputComponent bind:userInput={repeatedPassword} title="Password" type="password"/>
             <InputComponent bind:userInput={userInput.password} title="Repeat Password" type="password"/>
         </form>
-
-            <button 
-                class="submit-button" 
-                disabled={!isSubmitEnabled}
-                onclick={async () => {
+            <Button disabled={!isSubmitEnabled} variant="primary" size="medium" handleClick={async () => {
                     await registerUser()
                 }}>
                 Sign up
-            </button>     
+            </Button>
         <div class="switch-form-text">
             Already have a Account? <button class="switch-form-button" onclick="{() => { isLogin = true; clearInput() }}">Sign in</button> 
         </div>
@@ -142,7 +133,7 @@
 
 <style>
     .container {
-        background-color: rgb(255, 255, 255);
+        background-color: rgb(117, 84, 58);
         padding: 3rem;
         border-radius: 8px;
         width: 300px;
@@ -159,30 +150,5 @@
     .switch-form-button:hover {
         cursor: pointer;
         text-decoration: underline;
-    }
-
-    .submit-button {
-        color: aliceblue;
-        border-radius: 8px;
-        border: 1px solid transparent;
-        padding: 0.6em 1.2em;
-        font-size: 1em;
-        font-weight: 500;
-        background-color: #363636;
-        cursor: pointer;
-        transition: border-color 0.25s;
-        margin-bottom: 1rem;
-    }
-    .submit-button:hover {
-        background-color: black;
-    }
-    .submit-button:focus,
-    .submit-button:focus-visible {
-      outline: 4px auto -webkit-focus-ring-color;
-    }
-    .submit-button:disabled {
-        color: rgb(228, 228, 228);
-        background-color: rgb(158, 158, 158);
-        cursor: default;
     }
 </style>
