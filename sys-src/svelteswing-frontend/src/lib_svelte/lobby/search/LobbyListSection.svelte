@@ -17,7 +17,7 @@
                 method: 'POST',
                 body: JSON.stringify({ filter: filters.name }), 
                 headers: {
-                    "Authentication": `Bearer ${userData.token}`
+                    "Authorization": `Bearer ${userData.token}`
                 }
             });
             lobbies = data.results
@@ -25,7 +25,7 @@
             const playerCountResponse = await apiRequest(backendData.host + backendData.endpoints.playerCount, { 
                 method: 'GET',
                 headers: {
-                    "Authentication": `Bearer ${userData.token}` 
+                    "Authorization": `Bearer ${userData.token}` 
                 }
             });
 
