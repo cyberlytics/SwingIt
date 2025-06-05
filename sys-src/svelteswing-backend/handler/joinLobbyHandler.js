@@ -1,6 +1,9 @@
 import { connection } from "../db/db.js";
+import util from "util";
 
-export function joinLobbyHandler(req, res) {
+const query = util.promisify(connection.query).bind(connection);
+
+export async function joinLobbyHandler(req, res) {
 
   const userId = req.user.id;
   const lobbyId = req.body?.lobbyId;
@@ -13,17 +16,30 @@ export function joinLobbyHandler(req, res) {
     return res.status(400).json({ error: "Lobby ID is required." });
   }
 
-  let query = `
-    INSERT INTO lobby_user (user_id, lobby_id)
-    VALUES (?, ?)
+  // to prevent SQL errors on duplicate entries
+
+  let checkQuery = `
+    SELECT COUNT(*) as count
+    FROM lobby_user
+    WHERE user_id = ? AND lobby_id = ?
   `;
-  let params = [userId, lobbyId]; 
+  let checkParams = [userId, lobbyId];
+  const checkResults = await query(checkQuery, checkParams);
 
-  connection.query(query, params, (err, results) => {
-    if (err) {
-      return res.status(500).json({ message: "Cannot add user to lobby", error: err });
-    }
-
+  if (checkResults[0].count > 0) {
     return res.status(200);
-  });
+  }
+
+  let insertQuery = `
+    	INSERT INTO lobby_user (user_id, lobby_id)
+      VALUES (?, ?)
+  `; 
+  let insertParams = [userId, lobbyId]; 
+  
+  try {
+    await query(insertQuery, insertParams);
+    return res.status(200).json({ message: "User added to lobby" });
+  } catch (err) {
+    return res.status(500).json({ message: "Cannot add user to lobby", error: err });
+  }
 }
