@@ -1,0 +1,33 @@
+import { connection } from "../db/db.js";
+import util from "util";
+
+const query = util.promisify(connection.query).bind(connection);
+
+export async function leaveLobbyHandler(req, res) {
+
+  const userId = req.user.id;
+  const lobbyId = req.body?.lobbyId;
+
+  if (!userId) {
+    return res.status(400).json({ error: "Authenticated user ID is required." });
+  }
+
+  if (!lobbyId) {
+    return res.status(400).json({ error: "Lobby ID is required." });
+  }
+
+  // leave lobby by removing the user from the lobby_user table
+
+  let deleteQuery = `
+    DELETE FROM lobby_user
+    WHERE user_id = ? AND lobby_id = ?;
+  `;
+  let deleteParams = [userId, lobbyId];
+
+  try {
+    await query(deleteQuery, deleteParams);
+    return res.status(200).json({ message: "User removed from lobby" });
+  } catch (err) {
+    return res.status(500).json({ message: "Cannot remove user from lobby", error: err });
+  }
+}

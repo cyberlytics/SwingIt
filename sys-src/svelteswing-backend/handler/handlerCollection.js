@@ -9,6 +9,7 @@ export { searchLobbysHandler } from './searchLobbysHandler.js';
 export { playerCountHandler } from './playerCountHandler.js';
 export { playerNameHandler } from './playerNameHandler.js';
 export { joinLobbyHandler } from './joinLobbyHandler.js';
+export { leaveLobbyHandler } from './leaveLobbyHandler.js';
 
 // chat management
 export { chatHistoryHandler } from './chatHistoryHandler.js';

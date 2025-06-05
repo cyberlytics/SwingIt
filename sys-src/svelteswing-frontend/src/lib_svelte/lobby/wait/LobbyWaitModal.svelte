@@ -3,8 +3,26 @@
     import LobbyOverviewSection from "./LobbyOverviewSection.svelte";
     import Chat from "../../ui/Chat.svelte";
     import Button from "../../ui/Button.svelte";
+    import { apiRequest } from "../../services/requests";
+    import { getContext } from "svelte";
+    
+    let backendData = getContext("BACKEND_DATA")
+    let userData = getContext("USER_DATA");
 
     let { options, selectedLobbyId } = $props();
+
+    function handleDisconnect(selectedLobbyId) {
+
+        apiRequest(backendData.host + backendData.endpoints.leaveLobby, {
+            method: 'DELETE',
+            body: JSON.stringify({ lobbyId: selectedLobbyId }), 
+            headers: {
+                "Authorization": `Bearer ${userData.token}`
+            }
+        });
+
+        options.home();
+    }
 
 </script>
 
@@ -24,7 +42,7 @@
             </div>
         </div>
         <div class="button-container">
-            <Button variant="secondary" size="medium" handleClick={() => options.home()}>
+            <Button variant="secondary" size="medium" handleClick={() => handleDisconnect(selectedLobbyId)}>
                 Disconnect
             </Button>
             <Button variant="secondary" size="medium" handleClick>
