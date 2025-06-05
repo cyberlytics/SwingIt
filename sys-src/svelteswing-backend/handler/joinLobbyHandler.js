@@ -3,7 +3,7 @@ import { connection } from "../db/db.js";
 export function joinLobbyHandler(req, res) {
 
   const userId = req.user.id;
-  const lobbyId = req.body.lobbyId;
+  const lobbyId = req.body?.lobbyId;
 
   if (!userId) {
     return res.status(400).json({ error: "Authenticated user ID is required." });
