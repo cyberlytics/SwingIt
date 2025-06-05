@@ -26,12 +26,6 @@
     function handleLobbySelectionFromChild(newSelectedId) {
         selectedLobbyId = newSelectedId;
     }
-
-    function handleJoinLobby() {
-        if (selectedLobbyId) {
-            console.log('Joining lobby with ID:', selectedLobbyId);
-        }
-    }
      
 </script>
 
@@ -52,7 +46,7 @@
             <Button variant="secondary" size="medium" handleClick={handleRefresh}>
                 Refresh
             </Button>
-            <Button variant="primary" size="large" width="large" disabled={!selectedLobbyId} handleClick={handleJoinLobby}>
+            <Button variant="primary" size="large" width="large" disabled={!selectedLobbyId} handleClick={() => options.joinLobby(selectedLobbyId)}>
                 JOIN
             </Button>
         </div>

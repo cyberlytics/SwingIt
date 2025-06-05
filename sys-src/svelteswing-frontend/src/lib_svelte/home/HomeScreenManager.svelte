@@ -2,6 +2,7 @@
     import Menu from "./HomeMenu.svelte";
     import Profile from "./HomeProfile.svelte";
     import LobbySearchModal from "../lobby/search/LobbySearchModal.svelte";
+    import LobbyWaitModal from "../lobby/wait/LobbyWaitModal.svelte";
     import AuthManager from "../authentication/AuthManager.svelte";
 
     let { logout } = $props()
@@ -9,10 +10,13 @@
     // Default home widget
     let currentWidgets = $state([Menu])
 
+    let lobbyIdToJoin = $state(null);
+
     const OPTIONS = { 
         home:           ()=>{currentWidgets=[Menu]},
         searchLobby:    ()=>{currentWidgets=[LobbySearchModal]},
         createLobby:    ()=>{currentWidgets=[LobbySearchModal]},
+        joinLobby:      (id)=>{lobbyIdToJoin = id; currentWidgets=[LobbyWaitModal]},
         options:        ()=>{currentWidgets=[LobbySearchModal]}, 
         logout:         ()=>{logout()}
     }
@@ -21,9 +25,14 @@
 
 <div>
     <Profile/>
+    <Profile/>
     {#each currentWidgets as widget}
         {@const Component = widget}
-        <Component options={OPTIONS}/>
+        {#if Component === LobbyWaitModal}
+            <Component options={OPTIONS} selectedLobbyId={lobbyIdToJoin}/>
+        {:else}
+            <Component options={OPTIONS}/>
+        {/if}
     {/each}
 </div>
 

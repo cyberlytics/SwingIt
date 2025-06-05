@@ -7,3 +7,4 @@ export { authHandler } from './authHandler.js';
 export { createLobbyHandler } from './createLobbyHandler.js';
 export { searchLobbysHandler } from './searchLobbysHandler.js';
 export { playerCountHandler } from './playerCountHandler.js';
+export { playerNameHandler } from './playerNameHandler.js';
