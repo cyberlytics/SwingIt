@@ -32,9 +32,9 @@
         selectedLobbyId = newSelectedId;
     }
 
-    function handleJoin(selectedLobbyId) {
+    async function handleJoin(selectedLobbyId) {
 
-        apiRequest(backendData.host + backendData.endpoints.joinLobby, {
+        await apiRequest(backendData.host + backendData.endpoints.joinLobby, {
             method: 'POST',
             body: JSON.stringify({ lobbyId: selectedLobbyId }), 
             headers: {
