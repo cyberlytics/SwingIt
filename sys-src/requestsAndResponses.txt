@@ -48,3 +48,11 @@ Endpoint "/api/searchLobbys":
                 }
             ]
         }
+
+Endpoint "/api/joinLobby":
+    takes: lobbyId
+        like:
+        {
+            "lobbyId": 1
+        }
+    sends: status
