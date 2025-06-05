@@ -11,11 +11,13 @@ Endpoint "/api/chat/history":
         {
             "results": [
                 {
+                    "id": 1,
                     "message": "Hello",
                     "timestamp": "2025-06-05T15:55:34.000Z",
                     "username": "player1"
                 },
                 {
+                    "id": 2,
                     "message": "Hello back",
                     "timestamp": "2025-06-05T15:56:15.000Z",
                     "username": "player2"
