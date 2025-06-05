@@ -81,3 +81,16 @@ Endpoint "/api/joinLobby":
             "lobbyId": 1
         }
     sends: status
+
+
+
+
+---DELETE---
+
+Endpoint "/api/leaveLobby":
+    takes: lobbyId
+        like:
+        {
+            "lobbyId": 1
+        }
+    sends: status
