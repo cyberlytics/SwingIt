@@ -15,12 +15,12 @@
                 <div class="player-section">
                     <LobbyPlayerSection selectedLobbyId={selectedLobbyId} />
                 </div>
-                <div class="chat-section">
-                    <Chat />
+                <div class="overview-section">
+                    <LobbyOverviewSection />
                 </div>
             </div>
-            <div class="overview-section">
-                <LobbyOverviewSection />
+            <div class="chat-section">
+                <Chat selectedLobbyId={selectedLobbyId} />
             </div>
         </div>
         <div class="button-container">
@@ -81,7 +81,7 @@
     }
 
     .player-section {
-        flex: 0.7;
+        flex: 1;
         background-color: rgba(255, 255, 255, 0.24);
         padding: 1rem;
         border-radius: 10px;
@@ -99,6 +99,7 @@
         min-width: 250px;
         background-color: rgba(255, 255, 255, 0.24);
         border-radius: 10px;
+        padding: 1rem;
     }
 
     .button-container {

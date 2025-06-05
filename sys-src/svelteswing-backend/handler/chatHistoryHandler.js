@@ -6,7 +6,7 @@ const query = util.promisify(connection.query).bind(connection);
 export async function chatHistoryHandler(req, res) {
   
   const userId = req.user.id;
-  const lobbyId = req.body?.lobbyId;
+  const lobbyId = req.query.lobbyId;
   console.log("chatHistoryHandler called with userId:", userId, "and lobbyId:", lobbyId);
 
   if (!userId) {
