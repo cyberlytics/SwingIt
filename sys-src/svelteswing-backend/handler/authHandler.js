@@ -4,7 +4,13 @@ const JWT_SECRET = process.env.JWT_SECRET;
 
 export function authHandler(req, res, next) {
   const header = req.get("Authorization");
-  var token = header.split(" ")[1] // we need only the <token> part from "Bearer <token>"
+
+  // if the header is not present or is not in Bearer token format,
+  // return 401 Unauthorized
+  if (!header || !header.startsWith("Bearer ")) {
+    return res.sendStatus(401);
+  }
+  const token = header.split(" ")[1]; // we need only the <token> part from "Bearer <token>"
 
   if (!token) {
     return res.send(401);
