@@ -13,3 +13,4 @@ export { leaveLobbyHandler } from './leaveLobbyHandler.js';
 
 // chat management
 export { chatHistoryHandler } from './chatHistoryHandler.js';
+export { chatSendMessageHandler } from './chatSendMessageHandler.js';

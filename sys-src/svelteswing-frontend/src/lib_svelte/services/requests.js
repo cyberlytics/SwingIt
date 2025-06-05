@@ -7,8 +7,11 @@ export const BACKEND_DATA = {
     playerCount: "/api/playerCount",
     playerNames: "/api/playerNames",
     joinLobby: "/api/joinLobby",
-    leaveLobby: "/api/leaveLobby"
-  }
+    leaveLobby: "/api/leaveLobby",
+    chatHistory: "/api/chat/history",
+    chatSend: "/api/chat/send"
+  },
+  websocket: "ws://localhost:8888",
 }
 
 // API helper function

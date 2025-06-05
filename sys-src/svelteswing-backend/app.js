@@ -1,5 +1,7 @@
 import express from "express";
 import * as handler from "./handler/handlerCollection.js";
+import { WebSocketServer } from 'ws';
+import jwt from "jsonwebtoken";
 
 const PORT = process.env.BACKEND_PORT;
 const app = express();
@@ -12,6 +14,35 @@ app.get("/api/hello", (req, res) => {
   })
 });
 
+const wss = new WebSocketServer({ port: 8888 });
+
+wss.on('connection', (ws, req) => {
+
+  // the Bearer token gets sent as the protocol version
+  // beacause the client is a browser and
+  // the browser does not support custom headers in WebSocket connections
+  const token = req.headers['sec-websocket-protocol'];
+
+  if (!token) {
+    ws.close(4001, 'Missing or invalid Authorization token');
+    return;
+  }
+
+  const JWT_SECRET = process.env.JWT_SECRET;
+
+  try {
+    const decoded = jwt.verify(token, JWT_SECRET);
+    req.user = decoded;
+  } 
+  catch (err) {
+    ws.close(4002, 'Invalid token');
+    return;
+  }
+});
+
+// WebSocket server need to be accessible in handlers
+app.locals.wss = wss;
+
 app.post("/api/registerUser", handler.registerUserHandler);
 app.post("/api/loginUser", handler.loginUserHandler);
 app.post("/api/createLobby", handler.authHandler, handler.createLobbyHandler);
@@ -21,6 +52,7 @@ app.post("/api/playerNames", handler.authHandler, handler.playerNameHandler);
 app.post("/api/joinLobby", handler.authHandler, handler.joinLobbyHandler);
 app.delete("/api/leaveLobby", handler.authHandler, handler.leaveLobbyHandler);
 app.get("/api/chat/history", handler.authHandler, handler.chatHistoryHandler);
+app.post("/api/chat/send", handler.authHandler, handler.chatSendMessageHandler);
 
 app.listen(
   PORT,

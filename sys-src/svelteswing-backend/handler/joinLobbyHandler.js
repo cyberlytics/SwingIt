@@ -27,9 +27,9 @@ export async function joinLobbyHandler(req, res) {
   const checkResults = await query(checkQuery, checkParams);
 
   if (checkResults[0].count > 0) {
-    return res.status(200);
+    return res.status(200).json({ message: "User already in lobby" });
   }
-
+  
   let insertQuery = `
     	INSERT INTO lobby_user (user_id, lobby_id)
       VALUES (?, ?)

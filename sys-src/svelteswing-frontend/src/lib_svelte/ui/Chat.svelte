@@ -14,7 +14,7 @@
 
     onMount(async () => {
         try {
-            const data = await apiRequest(`${backendData.host}/api/chat/history?lobbyId=${selectedLobbyId}`, {
+            const data = await apiRequest(`${backendData.host + backendData.endpoints.chatHistory}?lobbyId=${selectedLobbyId}`, {
                 method: 'GET',
                 headers: {
                             "Authorization": `Bearer ${userData.token}`
@@ -31,21 +31,51 @@
         }
     });
 
-    function sendMessage() {
-        if (newMessage.trim() === '') return;
+    async function sendMessage() {
+      if (newMessage.trim() === '') return;
 
-        const messageToSend = {
+      const messageToSend = {
             id: Date.now(),
             user: username, 
             text: newMessage,
             timestamp: new Date()
-    };
+      };
 
-    messages = [...messages, messageToSend];
-    newMessage = ''; 
+      //messages = [...messages, messageToSend];
+      //newMessage = ''; 
 
-        // Backend
+      try {
+        await apiRequest(backendData.host + backendData.endpoints.chatSend, {
+          method: 'POST',
+          body: JSON.stringify({ lobbyId: selectedLobbyId, message: newMessage }), 
+          headers: {
+            "Authorization": `Bearer ${userData.token}`
+          }
+        });
+        
+        // only clear on successful send
+        newMessage = '';
+
+      } catch (error) {
+            console.error('Fehler beim Senden der Nachricht:', error);
+            return;
+      }
+    
     }
+
+    // websocket connection for real-time updates
+    const socket = new WebSocket(backendData.websocket, [userData.token]);
+    socket.onmessage = (event) => {
+        const data = JSON.parse(event.data);
+        if(data.topic !== 'chatMessage') return; // ignore other topics
+        const message = data.data;
+        messages = [...messages, {
+            id: message.id,
+            user: message.username,
+            text: message.message,
+            timestamp: new Date(message.timestamp)
+        }];
+    };
 
     function formatTimestamp(timestamp) {
         return timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
