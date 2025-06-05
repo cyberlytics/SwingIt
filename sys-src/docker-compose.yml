@@ -1,6 +1,7 @@
 services:
   backend:
-    command: sh -c "npm run db:migrate && npm run dev"
+    #command: sh -c "npm run db:migrate && npm run dev" HOTFIX: run migrations manually
+    command: sh -c "npm run dev"
     build:
       context: ./svelteswing-backend
       dockerfile: Dockerfile
