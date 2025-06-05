@@ -41,7 +41,7 @@ export function loginUserHandler(req, res) {
 
     if(user.password === hashedPassword){
         const token = jwt.sign(
-          { username: user.username },
+          { id: user.id, username: user.username },
           JWT_SECRET,
           { expiresIn: "1h" }
         );

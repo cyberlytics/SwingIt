@@ -3,6 +3,11 @@
     import LobbyFilterSection from "./LobbyFilterSection.svelte";
     import Button from "../../ui/Button.svelte";
     import { slide } from "svelte/transition";
+    import { apiRequest } from "../../services/requests";
+    import { getContext } from "svelte";
+
+    let backendData = getContext("BACKEND_DATA")
+    let userData = getContext("USER_DATA");
 
     let filters = $state({
         name: ''
@@ -26,6 +31,19 @@
     function handleLobbySelectionFromChild(newSelectedId) {
         selectedLobbyId = newSelectedId;
     }
+
+    function handleJoin(selectedLobbyId) {
+
+        apiRequest(backendData.host + backendData.endpoints.joinLobby, {
+            method: 'POST',
+            body: JSON.stringify({ lobbyId: selectedLobbyId }), 
+            headers: {
+                "Authorization": `Bearer ${userData.token}`
+            }
+        });
+
+        options.joinLobby(selectedLobbyId)
+    }
      
 </script>
 
@@ -46,7 +64,7 @@
             <Button variant="secondary" size="medium" handleClick={handleRefresh}>
                 Refresh
             </Button>
-            <Button variant="primary" size="large" width="large" disabled={!selectedLobbyId} handleClick={() => options.joinLobby(selectedLobbyId)}>
+            <Button variant="primary" size="large" width="large" disabled={!selectedLobbyId} handleClick={() => handleJoin(selectedLobbyId)}>
                 JOIN
             </Button>
         </div>

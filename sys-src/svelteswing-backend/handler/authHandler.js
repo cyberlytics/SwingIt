@@ -11,7 +11,8 @@ export function authHandler(req, res, next) {
   }
 
   try {
-    jwt.verify(token, JWT_SECRET)
+    const decoded = jwt.verify(token, JWT_SECRET);
+    req.user = decoded; // attach user info to request
     next(); 
   } 
   catch (err) {
