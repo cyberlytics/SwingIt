@@ -6,8 +6,7 @@ const query = util.promisify(connection.query).bind(connection);
 export async function chatHistoryHandler(req, res) {
   
   const userId = req.user.id;
-  const lobbyId = req.query.lobbyId;
-  console.log("chatHistoryHandler called with userId:", userId, "and lobbyId:", lobbyId);
+  const lobbyId = req.query?.lobbyId;
 
   if (!userId) {
     return res.status(400).json({ error: "Authenticated user ID is required." });
@@ -33,7 +32,7 @@ export async function chatHistoryHandler(req, res) {
 
   // fetch the chat history with usernames
   let fetchQuery = `
-    SELECT c.message AS message, c.created_at AS timestamp, u.username AS username
+    SELECT c.id AS id c.message AS message, c.created_at AS timestamp, u.username AS username
     FROM chat c
     JOIN user u ON c.user_id = u.id
     WHERE c.lobby_id = ?
