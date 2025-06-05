@@ -1,5 +1,28 @@
 ---GET---
 
+Endpoint "/api/chat/history":
+    takes: lobbyId
+        like:
+        {
+            "lobbyId": 1
+        }
+    sends: json
+        like: 
+        {
+            "results": [
+                {
+                    "message": "Hello",
+                    "timestamp": "2025-06-05T15:55:34.000Z",
+                    "username": "player1"
+                },
+                {
+                    "message": "Hello back",
+                    "timestamp": "2025-06-05T15:56:15.000Z",
+                    "username": "player2"
+                }
+            ]
+        }
+
 ---POST---
 
 Endpoint "/api/registerUser":
