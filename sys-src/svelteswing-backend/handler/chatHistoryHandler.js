@@ -32,7 +32,7 @@ export async function chatHistoryHandler(req, res) {
 
   // fetch the chat history with usernames
   let fetchQuery = `
-    SELECT c.id AS id c.message AS message, c.created_at AS timestamp, u.username AS username
+    SELECT c.id AS id, c.message AS message, c.created_at AS timestamp, u.username AS username
     FROM chat c
     JOIN user u ON c.user_id = u.id
     WHERE c.lobby_id = ?
