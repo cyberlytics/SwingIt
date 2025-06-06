@@ -59,7 +59,7 @@
         </div>
         <div class="button-container">
             <Button variant="secondary" size="medium" handleClick={() => options.home()}>
-                ← Back
+                Back
             </Button>
             <Button variant="secondary" size="medium" handleClick={handleRefresh}>
                 Refresh

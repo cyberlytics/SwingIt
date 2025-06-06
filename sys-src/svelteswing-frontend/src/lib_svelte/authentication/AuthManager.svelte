@@ -140,10 +140,12 @@
     }
 
     .switch-form-text {
-        color: rgb(112, 112, 112);
+        margin-top: 0.5rem;
+        color: rgb(224, 224, 224);
     }
     .switch-form-button {
-        color: blue;
+        margin-top: 0.5rem;
+        color: #f3b079;
         background: none;
         border: none;
     }

@@ -115,7 +115,7 @@
     flex-direction: column;
     height: 100%; 
     background-color: #f4f4f4;
-    border-radius: 8px;
+    border-radius: 10px;
     overflow: hidden;
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
   }
@@ -138,7 +138,7 @@
 
   .message {
     padding: 10px 15px;
-    border-radius: 18px;
+    border-radius: 10px;
     max-width: 70%;
     word-wrap: break-word;
     background-color: #c5c5c5;
@@ -192,7 +192,7 @@
     flex-grow: 1;
     padding: 10px;
     border: 1px solid #ccc;
-    border-radius: 20px;
+    border-radius: 10px;
     margin-right: 10px;
     font-size: 0.95em;
   }
@@ -207,7 +207,7 @@
     background-color: #f3b079;
     color: black;
     border: none;
-    border-radius: 20px;
+    border-radius: 10px;
     cursor: pointer;
     font-size: 0.95em;
     transition: background-color 0.2s ease;

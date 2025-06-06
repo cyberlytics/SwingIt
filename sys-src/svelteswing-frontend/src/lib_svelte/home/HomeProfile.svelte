@@ -37,6 +37,7 @@
     }
     .name-container {
         grid-area: name; 
+        color: white;
     }
     .icon-container {
         grid-area: icon; 

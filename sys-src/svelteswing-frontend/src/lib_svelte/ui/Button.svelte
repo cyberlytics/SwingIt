@@ -58,7 +58,7 @@
     }
 
     .secondary {
-        background-color: #ffffff;
+        background-color: #d4bdaf;
     }
 
     .button:disabled {
@@ -71,6 +71,6 @@
     }
 
     .secondary:hover:not(:disabled) {
-        background-color: #b8a99b;
+        background-color: #dd946a;
     }
 </style>

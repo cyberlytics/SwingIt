@@ -36,6 +36,7 @@
 </script>
 
 <div class="player-list">
+    <h3>Player</h3>
     
     {#each players as player}
         <PlayerCard

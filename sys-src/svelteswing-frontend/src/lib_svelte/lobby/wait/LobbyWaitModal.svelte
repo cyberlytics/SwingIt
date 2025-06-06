@@ -30,11 +30,11 @@
     <div class="modal-content">
         <div class="sections-container">
             <div class="left-column">
-                <div class="player-section">
-                    <LobbyPlayerSection selectedLobbyId={selectedLobbyId} />
-                </div>
                 <div class="overview-section">
                     <LobbyOverviewSection />
+                </div>
+                <div class="player-section">
+                    <LobbyPlayerSection selectedLobbyId={selectedLobbyId} />
                 </div>
             </div>
             <div class="chat-section">
@@ -45,7 +45,7 @@
             <Button variant="secondary" size="medium" handleClick={() => handleDisconnect(selectedLobbyId)}>
                 Disconnect
             </Button>
-            <Button variant="secondary" size="medium" handleClick>
+            <Button variant="primary" size="large" width="large" handleClick>
                 GO
             </Button>
         </div>
@@ -110,6 +110,7 @@
         min-width: 250px;
         background-color: rgba(255, 255, 255, 0.24);
         border-radius: 10px;
+        padding: 1rem;
     }
 
     .chat-section {

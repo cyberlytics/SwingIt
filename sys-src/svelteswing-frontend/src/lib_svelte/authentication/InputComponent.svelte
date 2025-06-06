@@ -23,6 +23,7 @@ const inputId = title
     .form-group label {
         display: block;
         text-align: left;
+        color: white;
     }
     .form-group input {
         width: 100%;

@@ -27,6 +27,6 @@
     }
 
     .player-card:hover {
-        background-color: #d0d0d0;
+        background-color: #dd946a;
     }
 </style>
