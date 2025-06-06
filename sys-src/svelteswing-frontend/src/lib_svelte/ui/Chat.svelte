@@ -34,16 +34,6 @@
     async function sendMessage() {
       if (newMessage.trim() === '') return;
 
-      const messageToSend = {
-            id: Date.now(),
-            user: username, 
-            text: newMessage,
-            timestamp: new Date()
-      };
-
-      //messages = [...messages, messageToSend];
-      //newMessage = ''; 
-
       try {
         await apiRequest(backendData.host + backendData.endpoints.chatSend, {
           method: 'POST',
@@ -57,8 +47,8 @@
         newMessage = '';
 
       } catch (error) {
-            console.error('Fehler beim Senden der Nachricht:', error);
-            return;
+        console.error('Fehler beim Senden der Nachricht:', error);
+        return;
       }
     
     }
@@ -78,7 +68,7 @@
     };
 
     function formatTimestamp(timestamp) {
-        return timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        return timestamp.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' });
     }
 </script>
 
