@@ -2,7 +2,7 @@
     import Menu from "./HomeMenu.svelte";
     import Profile from "./HomeProfile.svelte";
     import LobbySearchModal from "../lobby/search/LobbySearchModal.svelte";
-    import AuthManager from "../authentication/AuthManager.svelte";
+    import LobbyCreateModal from "../lobby/create/LobbyCreateModal.svelte";
 
     let { logout } = $props()
 
@@ -12,7 +12,7 @@
     const OPTIONS = { 
         home:           ()=>{currentWidgets=[Menu]},
         searchLobby:    ()=>{currentWidgets=[LobbySearchModal]},
-        createLobby:    ()=>{currentWidgets=[LobbySearchModal]},
+        createLobby:    ()=>{currentWidgets=[LobbyCreateModal]},
         options:        ()=>{currentWidgets=[LobbySearchModal]}, 
         logout:         ()=>{logout()}
     }
