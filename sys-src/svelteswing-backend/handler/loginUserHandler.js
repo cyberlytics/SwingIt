@@ -45,7 +45,7 @@ export function loginUserHandler(req, res) {
         return res.status(200).json({token});
     }
     else{
-        return res.send(401);
+        return res.status(401).json({ error: "Invalid username or password." });
     }
   });
 }
