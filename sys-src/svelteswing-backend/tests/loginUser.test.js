@@ -17,6 +17,7 @@ vi.mock("jsonwebtoken", () => {
     },
   };
 });
+
 const { connection } = await import("../db/db.js");
 
 function createMockResponse() {

@@ -28,6 +28,6 @@ export function registerUserHandler(req, res) {
       return res.status(500).json({ message: "Cannot register user", error: err });
     }
 
-    return res.send(200);
+    return res.status(200).json();
   });
 }

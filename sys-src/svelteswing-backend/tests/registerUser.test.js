@@ -9,6 +9,8 @@ vi.mock("../db/db.js", () => ({
   },
 }));
 
+const { connection } = await import("../db/db.js");
+
 function createMockResponse() {
   return {
     status: vi.fn().mockReturnThis(),
@@ -52,8 +54,14 @@ describe("registerUserHandler", () => {
       },
     };
 
-    //TODO: soll mit der gemockten DB interagieren können
-
+    mockQuery.mockImplementation((q, p, cb) => {
+      if (q === "INSERT INTO user (username, password) VALUES (?, ?)") {
+        cb(null); // Simulate successful insertion
+      } else {
+        cb(new Error("Unexpected query"));
+      }
+    });
+  
     const res = createMockResponse();
     registerUserHandler(req, res);
     expect(res.status).toHaveBeenCalledWith(200);
