@@ -1,29 +1,29 @@
 <script>
-    import Menu from "./Menu.svelte";
-    import Profile from "./Profile.svelte";
+    import Menu from "./HomeMenu.svelte";
+    import Profile from "./HomeProfile.svelte";
+    import LobbySearchModal from "../lobby/search/LobbySearchModal.svelte";
+    import AuthManager from "../authentication/AuthManager.svelte";
+
+    let { logout } = $props()
+
+    // Default home widget
+    let currentWidgets = $state([Menu])
+
+    const OPTIONS = { 
+        home:           ()=>{currentWidgets=[Menu]},
+        searchLobby:    ()=>{currentWidgets=[LobbySearchModal]},
+        createLobby:    ()=>{currentWidgets=[LobbySearchModal]},
+        options:        ()=>{currentWidgets=[LobbySearchModal]}, 
+        logout:         ()=>{logout()}
+    }
+
 </script>
 
-<div class="container">
-    <div class="menu-container">
-        <Menu/>
-    </div>
-    <div class="profile-container">
-        <Profile/>
-    </div>
+<div>
+    <Profile/>
+    {#each currentWidgets as widget}
+        {@const Component = widget}
+        <Component options={OPTIONS}/>
+    {/each}
 </div>
-<style>
-    .container {
-        display: grid; 
-        grid-template-columns: 1.2fr 0.8fr 1fr; 
-        grid-template-rows: 1fr;
-        gap: 0px 0px; 
-        grid-template-areas: 
-            "side-menu . profile"
-    }
-    .menu-container {
-        grid-area: side-menu; 
-    }
-    .profile-container {
-        grid-area: profile; 
-    }
-</style>
+

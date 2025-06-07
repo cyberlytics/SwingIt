@@ -6,3 +6,4 @@ export { authHandler } from './authHandler.js';
 // lobby management
 export { createLobbyHandler } from './createLobbyHandler.js';
 export { searchLobbysHandler } from './searchLobbysHandler.js';
+export { playerCountHandler } from './playerCountHandler.js';

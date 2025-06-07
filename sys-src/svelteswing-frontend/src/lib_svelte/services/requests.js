@@ -2,7 +2,9 @@ export const BACKEND_DATA = {
   host: "http://localhost",
   endpoints: {
     login: "/api/loginUser",
-    registration: "/api/registerUser"
+    registration: "/api/registerUser",
+    searchLobbys: "/api/searchLobbys",
+    playerCount: "/api/playerCount"
   }
 }
 
@@ -16,13 +18,15 @@ export const apiRequest = async (url, options = {}) => {
         ...options.headers,
         'Content-Type': 'application/json',
       },
-    });
+    })
     
     if (!response.ok) {
       throw new Error('API request failed');
     }
 
-    return response.json();
+
+    const data = await response.json();
+    return data
 
   } catch (error) {
     throw error;
