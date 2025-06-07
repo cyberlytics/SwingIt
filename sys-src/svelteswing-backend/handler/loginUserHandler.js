@@ -1,12 +1,9 @@
-import mysql from "mysql2";
 import crypto from "crypto";
 import jwt from "jsonwebtoken";
-import dotenv from "dotenv";
-
 import { connection } from "../db/db.js";
+import { config } from "../config.js";
 
-dotenv.config();
-const JWT_SECRET = process.env.JWT_SECRET;
+const JWT_SECRET = config.jwtSecret;
 
 if (!JWT_SECRET) {
   throw new Error("Missing JWT_SECRET in .env");

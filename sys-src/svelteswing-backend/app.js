@@ -1,7 +1,8 @@
 import express from "express";
 import * as handler from "./handler/handlerCollection.js";
+import { config } from "./config.js";
 
-const PORT = process.env.BACKEND_PORT;
+const PORT = config.port;
 const app = express();
 app.use(express.json());
 
