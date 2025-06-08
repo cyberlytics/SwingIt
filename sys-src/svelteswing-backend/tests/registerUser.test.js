@@ -20,6 +20,14 @@ function createMockResponse() {
 
 describe("registerUserHandler", () => {
 
+  it("should return 400 if the request has no body", () => {
+    const req = {};
+
+    const res = createMockResponse();
+    registerUserHandler(req, res);
+    expect(res.status).toHaveBeenCalledWith(400);
+  });
+
   it("should return 400 if username is a null string", () => {
     const req = {
       body: {
