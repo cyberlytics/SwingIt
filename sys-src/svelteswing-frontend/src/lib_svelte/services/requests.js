@@ -6,7 +6,7 @@ export const BACKEND_DATA = {
     searchLobbys: "/api/searchLobbys",
     playerCount: "/api/playerCount",
     createLobby: "/api/createLobby",
-    getMaps: "/api/maps"
+    getMaps: "/api/getMaps"
   }
 }
 

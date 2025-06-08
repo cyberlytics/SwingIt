@@ -1,6 +1,6 @@
 <script>
     import LobbyListSection from "./LobbyListSection.svelte";
-    import LobbyFilterSection from "./LobbyFilterSection.svelte";
+    import LobbyOptionsSection from "./LobbyOptionsSection.svelte";
     import Button from "../../ui/Button.svelte";
     import { getContext } from "svelte";
     import { apiRequest } from "../../services/requests";
@@ -23,9 +23,12 @@
     async function handleCreateLobby() {
         if (selectedMapId) {
         try {
-            const data = await apiRequest(backendData.host + backendData.endpoints.getMaps, {
+            const data = await apiRequest(backendData.host + backendData.endpoints.createLobby, {
                 method: 'POST',
-                body: JSON.stringify({mapId: selectedMapId}),
+                body: JSON.stringify({
+                    id: selectedMapId,
+                    name: lobbyName.name
+                }),
                 headers: {
                     "Authorization": `Bearer ${userData.token}`
                 }
@@ -46,7 +49,7 @@
                 <LobbyListSection selectedMapId={selectedMapId} onSelectMap={handleMapSelectionFromChild}/>
             </div>
             <div class="filter-section">
-                <LobbyFilterSection bind:name={lobbyName}/>
+                <LobbyOptionsSection bind:name={lobbyName}/>
             </div>
         </div>
         <div class="button-container">

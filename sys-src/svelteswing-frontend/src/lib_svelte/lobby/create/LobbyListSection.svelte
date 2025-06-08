@@ -6,8 +6,8 @@
 
     const { selectedMapId, onSelectMap } = $props();
 
-    let backendData = getContext("BACKEND_DATA")
     let userData = getContext("USER_DATA")
+    let backendData = getContext("BACKEND_DATA")
     let maps = $state([]);
     let error = $state(null);
 
@@ -19,10 +19,10 @@
                     "Authorization": `Bearer ${userData.token}`
                 }
             });
-            maps = data.results
+            maps = data.maps
 
-            maps = maps.map(lobby => ({
-                ...lobby,
+            maps = maps.map(maps => ({
+                ...maps,
             }));
 
         } catch (e) {
@@ -34,7 +34,7 @@
     function handleMapSelection(lobbyId) {
         const newSelectedId = selectedMapId === lobbyId ? null : lobbyId;
         onSelectMap(newSelectedId); 
-        console.log("Lobby selected/deselected (via prop):", newSelectedId);
+        console.log("Map selected/deselected (via prop):", newSelectedId);
     }
     onMount(() => {
         loadMaps();
@@ -42,7 +42,7 @@
 
 </script>
 
-<div class="lobby-list">
+<div class="map-list">
     {#if error}
         <div class="error">{error}</div>
     {/if}
@@ -56,7 +56,7 @@
 </div>
 
 <style>
-    .lobby-list {
+    .map-list {
         height: calc(100% - 50px);
         overflow-y: auto;
     }
