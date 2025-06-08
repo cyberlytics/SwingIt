@@ -1,8 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { playerCountHandler } from "../handler/playerCountHandler.js";  
 
-const mockQuery = vi.fn();
-
 vi.mock("../db/db.js", () => ({
   connection: {
     query: vi.fn(),

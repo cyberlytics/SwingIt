@@ -41,4 +41,20 @@ describe("searchLobbysHandler", () => {
     searchLobbysHandler(req, res);
     expect(res.status).toHaveBeenCalledWith(400);
   });
+
+  it("should return 200 if the filter is not set", () => {
+    const req = {
+      body: {
+        filter: ""
+      },
+    };
+
+    connection.query.mockImplementation((q, p, cb) => {
+      cb(null, [{}]);
+    });
+
+    const res = createMockResponse();
+    searchLobbysHandler(req, res);
+    expect(res.status).toHaveBeenCalledWith(200);
+  });
 });
