@@ -7,6 +7,8 @@ vi.mock("../db/db.js", () => ({
   },
 }));
 
+const { connection } = await import("../db/db.js");
+
 function createMockResponse() {
   return {
     status: vi.fn().mockReturnThis(),
@@ -16,10 +18,40 @@ function createMockResponse() {
 
 describe("searchLobbysHandler", () => {
 
-  it("should return 200 if at least one lobby can be found", () => {
+  // TODO mock: user with jwt token part of lobby and not part of lobby (2 tests)
+
+  // it("should return 200 if at least one lobby can be found", () => {
+  //   const req = {
+  //     body: {},
+  //   };
+
+  //   const res = createMockResponse();
+  //   searchLobbysHandler(req, res);
+  //   expect(res.status).toHaveBeenCalledWith(200);
+  // });
+
+  it("should return 400 if the filter is not a string", () => {
     const req = {
-      body: {},
+      body: {
+        filter: 1
+      },
     };
+
+    const res = createMockResponse();
+    searchLobbysHandler(req, res);
+    expect(res.status).toHaveBeenCalledWith(400);
+  });
+
+  it("should return 200 if the filter is not set", () => {
+    const req = {
+      body: {
+        filter: ""
+      },
+    };
+
+    connection.query.mockImplementation((q, p, cb) => {
+      cb(null, [{}]);
+    });
 
     const res = createMockResponse();
     searchLobbysHandler(req, res);
