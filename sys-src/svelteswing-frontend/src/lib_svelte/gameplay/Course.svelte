@@ -1,13 +1,95 @@
 <script>
+  //active track
+	let track = 1;
 
-// active track
-let track = 1;
+	let ball, startX, startY, velocityX = 0, velocityY = 0;
+	let animationFrame;
 
+	$: {
+		setTimeout(() => setupTrack(track), 0); //wait for DOM to update after track change
+	}
+
+	function setupTrack(newTrack) {
+    //changes track and sets up EventListeners for the new golfball
+
+    track = newTrack;
+		cancelAnimationFrame(animationFrame);
+
+		const ballId = `ball${track}`;
+		ball = document.getElementById(ballId);
+
+		if (!ball) return;
+
+		ball.addEventListener("mousedown", onMouseDown);
+		document.addEventListener("mouseup", onMouseUp);
+	}
+
+	function onMouseDown(e) {
+    //saves origin of cursor when the ball was clicked on
+
+		if (!ball) return;
+
+		startX = e.clientX;
+		startY = e.clientY;
+	}
+
+	function onMouseUp(e) {
+    //gets difference between origin and current cursor
+
+		const dx = e.clientX - startX;
+		const dy = e.clientY - startY;
+
+		//turn direction around and multiply with constant golfball speed multiplier
+		velocityX = -dx * 0.1;
+		velocityY = -dy * 0.1;
+
+		moveBall();
+	}
+
+	function moveBall() {
+    //transfers relative coordinates of the golfball to the animation handler
+
+		if (!ball) return;
+
+		let rect = ball.getBoundingClientRect();
+		let parentRect = document.getElementById("course").getBoundingClientRect();
+		let x = rect.left - parentRect.left;
+		let y = rect.top - parentRect.top;
+
+		animationFrame = requestAnimationFrame(() => updatePosition(x, y));
+	}
+
+  function updatePosition(x, y) {
+		//update position
+		x += velocityX;
+		y += velocityY;
+
+		//friction
+		velocityX *= 0.98;
+		velocityY *= 0.98;
+
+		//collision with borders (should be ok since widget won´t be scalable)
+		if (x <= 20 || x >= 980 - 20) velocityX *= -0.8;
+		if (y <= 20 || y >= 580 - 20) velocityY *= -0.8;
+
+		//ball mustn´t leave course
+		x = Math.max(20, Math.min(980 - 20, x));
+		y = Math.max(20, Math.min(580 - 20, y));
+
+		ball.style.left = `${x}px`;
+		ball.style.top = `${y}px`;
+
+    //if velocity is still quite high, call the animation handler again
+		if (Math.abs(velocityX) > 0.5 || Math.abs(velocityY) > 0.5) {
+			animationFrame = requestAnimationFrame(() => updatePosition(x, y));
+		}
+	}
 </script>
 
-<button on:click={() => track = 1}>Track 1</button>
-<button on:click={() => track = 2}>Track 2</button>
-<button on:click={() => track = 3}>Track 3</button>
+
+<button on:click={() => setupTrack(1)}>Track 1</button>
+<button on:click={() => setupTrack(2)}>Track 2</button>
+<button on:click={() => setupTrack(3)}>Track 3</button>
 
 <div id="course">
 
