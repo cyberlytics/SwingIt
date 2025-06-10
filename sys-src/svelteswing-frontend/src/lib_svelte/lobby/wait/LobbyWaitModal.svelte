@@ -24,6 +24,13 @@
         options.home();
     }
 
+    function handleStartGame() {
+
+        // TODO call to backend
+
+        options.startGame();
+    }
+
 </script>
 
 <div class="modal-container">
@@ -45,7 +52,7 @@
             <Button variant="secondary" size="medium" handleClick={() => handleDisconnect(selectedLobbyId)}>
                 Disconnect
             </Button>
-            <Button variant="primary" size="large" width="large" handleClick>
+            <Button variant="primary" size="large" width="large" handleClick={() => handleStartGame()}>
                 GO
             </Button>
         </div>

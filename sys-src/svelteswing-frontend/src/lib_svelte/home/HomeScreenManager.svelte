@@ -3,6 +3,7 @@
     import Profile from "./HomeProfile.svelte";
     import LobbySearchModal from "../lobby/search/LobbySearchModal.svelte";
     import LobbyWaitModal from "../lobby/wait/LobbyWaitModal.svelte";
+    import GameModal from "../gameplay/GameModal.svelte";
     import AuthManager from "../authentication/AuthManager.svelte";
 
     let { logout } = $props()
@@ -17,7 +18,8 @@
         searchLobby:    ()=>{currentWidgets=[LobbySearchModal]},
         createLobby:    ()=>{currentWidgets=[LobbySearchModal]},
         joinLobby:      (id)=>{lobbyIdToJoin = id; currentWidgets=[LobbyWaitModal]},
-        options:        ()=>{currentWidgets=[LobbySearchModal]}, 
+        options:        ()=>{currentWidgets=[LobbySearchModal]},
+        startGame:      ()=>{currentWidgets=[GameModal]},
         logout:         ()=>{logout()}
     }
 
