@@ -1,89 +1,15 @@
 <script>
+  import { setContext } from "svelte";
+  import Ball from "./Ball.svelte";
+
+
   //active track
 	let track = 1;
 
-	let ball, startX, startY, velocityX = 0, velocityY = 0;
-	let animationFrame;
-
-	$: {
-		setTimeout(() => setupTrack(track), 0); //wait for DOM to update after track change
-	}
-
 	function setupTrack(newTrack) {
-    //changes track and sets up EventListeners for the new golfball
-
     track = newTrack;
-		cancelAnimationFrame(animationFrame);
-
-		const ballId = `ball${track}`;
-		ball = document.getElementById(ballId);
-
-		if (!ball) return;
-
-		ball.addEventListener("mousedown", onMouseDown);
-		document.addEventListener("mouseup", onMouseUp);
 	}
 
-	function onMouseDown(e) {
-    //saves origin of cursor when the ball was clicked on
-
-		if (!ball) return;
-
-		startX = e.clientX;
-		startY = e.clientY;
-	}
-
-	function onMouseUp(e) {
-    //gets difference between origin and current cursor
-
-		const dx = e.clientX - startX;
-		const dy = e.clientY - startY;
-
-		//turn direction around and multiply with constant golfball speed multiplier
-		velocityX = -dx * 0.1;
-		velocityY = -dy * 0.1;
-
-		moveBall();
-	}
-
-	function moveBall() {
-    //transfers relative coordinates of the golfball to the animation handler
-
-		if (!ball) return;
-
-		let rect = ball.getBoundingClientRect();
-		let parentRect = document.getElementById("course").getBoundingClientRect();
-		let x = rect.left - parentRect.left;
-		let y = rect.top - parentRect.top;
-
-		animationFrame = requestAnimationFrame(() => updatePosition(x, y));
-	}
-
-  function updatePosition(x, y) {
-		//update position
-		x += velocityX;
-		y += velocityY;
-
-		//friction
-		velocityX *= 0.98;
-		velocityY *= 0.98;
-
-		//collision with borders (should be ok since widget won´t be scalable)
-		if (x <= 20 || x >= 980 - 20) velocityX *= -0.8;
-		if (y <= 20 || y >= 580 - 20) velocityY *= -0.8;
-
-		//ball mustn´t leave course
-		x = Math.max(20, Math.min(980 - 20, x));
-		y = Math.max(20, Math.min(580 - 20, y));
-
-		ball.style.left = `${x}px`;
-		ball.style.top = `${y}px`;
-
-    //if velocity is still quite high, call the animation handler again
-		if (Math.abs(velocityX) > 0.5 || Math.abs(velocityY) > 0.5) {
-			animationFrame = requestAnimationFrame(() => updatePosition(x, y));
-		}
-	}
 </script>
 
 
@@ -92,8 +18,6 @@
 <button on:click={() => setupTrack(3)}>Track 3</button>
 
 <div id="course">
-
-  {track}
     <div class="grass"></div>
 
     <div class="border" id="border-top"></div>
@@ -103,7 +27,7 @@
 
     {#if track === 1}
 
-      <div class="ball" id="ball1"></div>
+      <Ball startX=100 startY=300/>
       <div class="goal" id="goal1"></div>
 
     {:else if track === 2}
@@ -113,7 +37,7 @@
       <div class="obstacle" id="obstacle-2-3"></div>
       <div class="obstacle" id="obstacle-2-4"></div>
     
-      <div class="ball" id="ball2"></div>
+      <Ball startX=100 startY=300/>
       <div class="goal" id="goal2"></div>
 
     {:else if track === 3}
@@ -126,7 +50,7 @@
       <div class="water" id="water-3-2"></div>
       <div class="water" id="water-3-3"></div>
 
-      <div class="ball" id="ball3"></div>
+      <Ball startX=900 startY=510/>
       <div class="goal" id="goal3"></div>
 
     {/if}
@@ -204,13 +128,6 @@
   background-color: #735845;
 }
 
-.ball {
-  width: 20px;
-  height: 20px;
-  background-color: #FFFFFF;
-  border-radius: 50%;
-  z-index: 4!important;
-}
 
 .goal {
   width: 50px;
@@ -222,21 +139,12 @@
 
 /* Styles for track 1 */
 
-#ball1 {
-  top: 300px;
-  left: 100px;
-}
 #goal1 {
   top: 280px;
   left: 850px;
 }
 
 /* Styles for track 2 */
-
-#ball2 {
-  top: 300px;
-  left: 100px;
-}
 
 #goal2 {
   top: 280px;
@@ -272,11 +180,6 @@
 }
 
 /* Styles for track 3 */
-
-#ball3 {
-  top: 60px;
-  left: 60px;
-}
 
 #goal3 {
   top: 510px;
