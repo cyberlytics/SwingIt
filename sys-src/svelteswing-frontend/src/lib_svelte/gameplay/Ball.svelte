@@ -1,35 +1,38 @@
 <script>
     import { onMount } from "svelte";
+    import { OBSTACLES } from "./EnvironmentData";
+    import { SURFACES } from "./EnvironmentData";
 
     // -----------------------------------
     // BALL SETUP
-
-    // has to be the same
-    const WIDTH=20
-    const HEIGHT=20
-
-    // start position is given by parent
     let { startX, startY } = $props()
 
-
+    let ball
+    let ballData = {
+        obj: null,
+        posX: 0,
+        posY: 0,
+	    velocityX: 0,
+        velocityY:0,
+        size: 20
+    }
 
     // -----------------------------------
     // HELPER
     let clickedX, clickedY
-	let velocityX = 0, velocityY = 0;
-	let animationFrame;
-    let lastColl
 
 
     onMount(() => {
+        // setup ball data
+        ballData.obj = ball
+        ballData.posX = startX
+        ballData.posY = startY
+
+        // set start position
+        ballData.obj.style.transform = `translate(${ballData.posX}px, ${ballData.posY}px)`
+
 		document.addEventListener("mouseup", onMouseUp);
     })
-
-	function setupTrack(newTrack) {
-        //changes track and sets up EventListeners for the new golfball
-        cancelAnimationFrame(animationFrame);
-
-	}
 
 	function onMouseDown(e) {
         //saves origin of cursor when the ball was clicked on
@@ -43,113 +46,126 @@
 		const dy = e.clientY - clickedY;
 
 		//turn direction around and multiply with constant golfball speed multiplier
-		velocityX = -dx * 0.1;
-		velocityY = -dy * 0.1;
+		ballData.velocityX = -dx * 0.1;
+		ballData.velocityY = -dy * 0.1;
 
-		moveBall();
+		move();
 	}
 
-	function moveBall() {
-    //transfers relative coordinates of the golfball to the animation handler
+	function move() {
+        updatePosition()
 
-        let ball = document.getElementById("ball")
-		if (!ball) return;
+        // check for collisions with obstacles
+        OBSTACLES.forEach(element => {
+            checkForCollision(element)  
+        });
 
-		let rect = ball.getBoundingClientRect();
-		let parentRect = document.getElementById("course").getBoundingClientRect();
-		let x = rect.left - parentRect.left;
-		let y = rect.top - parentRect.top;
+        // check for surfaces
+        SURFACES.forEach(element => {
+            checkForSurface(element)  
+        });
 
-		animationFrame = requestAnimationFrame(() => updatePosition(x, y));
+        // makes the ball stop earlier
+        // gives a more natural flow
+		if (Math.abs(ballData.velocityX) > 0.4 || Math.abs(ballData.velocityY) > 0.4) {
+		    requestAnimationFrame(move);
+		}
 	}
 
-    function getIntersectingElementsWith(targetSelector, watchSelector) {
-        const target = document.querySelector(targetSelector);
-        const elements = document.querySelectorAll(watchSelector);
-        const targetRect = target.getBoundingClientRect();
 
-        return Array.from(elements).filter(el => {
-            const rect = el.getBoundingClientRect();
-            return !(
+    function updatePosition() {
+		//update position
+        // wow I love not statically typed languages
+		ballData.posX = Number(ballData.posX) + ballData.velocityX;
+		ballData.posY = Number(ballData.posY) + ballData.velocityY;
+
+        ballData.obj.style.transform = `translate(${ballData.posX}px, ${ballData.posY}px)`
+	}
+
+    function checkForCollision(target){
+
+        // collistion with objects
+        const ballRect = ballData.obj.getBoundingClientRect()
+
+
+        const collRect = getIntersectingElementWith(target.identifier);
+        if (collRect != null) {
+            console.log(`On ${target.identifier}`)
+
+            // this is the distance between sides that will be the smallest if the ball is colliding with the obstacle
+            const b_collision = collRect.bottom - ballRect.top 
+            const t_collision = ballRect.bottom - collRect.top
+            const l_collision = ballRect.right - collRect.left 
+            const r_collision = collRect.right - ballRect.left 
+
+
+            if (t_collision < b_collision && t_collision < l_collision && t_collision < r_collision ) {                           
+                //top collision
+                ballData.velocityY *= -1 * Number(target.bounciness)
+            }
+            if (b_collision < t_collision && b_collision < l_collision && b_collision < r_collision) {
+                //bottom collision
+                ballData.velocityY *= -1 * Number(target.bounciness)
+            }
+            if (l_collision < r_collision && l_collision < t_collision && l_collision < b_collision) {
+                //Left collision
+                ballData.velocityX *= -1 * Number(target.bounciness)
+            }
+            if (r_collision < l_collision && r_collision < t_collision && r_collision < b_collision ) {
+                //Right collision
+                ballData.velocityX *= -1 * Number(target.bounciness)
+            }
+
+            // move the ball slightliy away to avoid clipping in the wall
+            ballData.posX += ballData.velocityX
+            ballData.posY += ballData.velocityY
+        }
+    }
+
+    function checkForSurface(target){
+        // collistion with objects
+        const ballRect = ballData.obj.getBoundingClientRect()
+
+        const collRect = getIntersectingElementWith(target.identifier);
+        if (collRect != null) {
+            console.log(`On ${target.identifier}: ${ballData.velocityX}`)
+            ballData.velocityX *= Number(target.friction)
+            ballData.velocityY *= Number(target.friction)
+        }
+    }
+
+    // check for intersections between elements of the given class
+    function getIntersectingElementWith(target) {
+        const targetElements = document.querySelectorAll(target);
+        const targetRect = ballData.obj.getBoundingClientRect();
+
+        for (let i = 0; i < targetElements.length; i++){
+            const rect = targetElements[i].getBoundingClientRect();
+            const overlap = !(
                 rect.right < targetRect.left ||
                 rect.left > targetRect.right ||
                 rect.bottom < targetRect.top ||
                 rect.top > targetRect.bottom
-            );
-        });
-    }
-
-
-
-
-  function updatePosition(x, y) {
-		//update position
-		x += velocityX;
-		y += velocityY;
-
-		//friction
-		velocityX *= 0.98;
-		velocityY *= 0.98;
-
-        checkForCollision(x,y)
-
-
-        //if velocity is still quite high, call the animation handler again
-		if (Math.abs(velocityX) > 0.5 || Math.abs(velocityY) > 0.5) {
-			animationFrame = requestAnimationFrame(() => updatePosition(x, y));
-		}
-	}
-
-    function checkForCollision(x,y){
-
-		//collision with borders
-		if (x <= 20|| x >= 980 - WIDTH) velocityX *= -0.8;
-		if (y <= 20|| y >= 580 - HEIGHT) velocityY *= -0.8;
-
-
-        // collistion with obstacles
-        const coll = getIntersectingElementsWith('#ball', '.obstacle');
-        if (coll.length > 0){
-            if (coll[0] != lastColl){
-                console.log(coll[0].clientWidth, coll[0].clientHeight,coll[0].offsetLeft,coll[0].offsetTop )
-
-                // left to right
-		        if (x + WIDTH >=  coll[0].offsetLeft) velocityX *= -0.8;
-                //right to left
-                else if (x <= coll[0].offsetLeft + coll[0].clientWidth) velocityX *= -0.8;
-
-                //top to bottom
-                if (y + HEIGHT >=  coll[0].offsetTop) velocityY *= -0.8;
-                // bottom to top
-		        else if (y <= coll[0].offsetTop + coll[0].clientHeight) velocityY *= -0.8;
-
-                // saving the last collision element prevents the ball clipping in the wall
-                lastColl = coll[0]
+            )
+            if (overlap) {
+                return rect
             }
         }
-
-
-
-
-		//ball mustn´t leave course
-		startX = Math.max(20, Math.min(980 - WIDTH, x));
-		startY = Math.max(20, Math.min(580 - HEIGHT, y));
+        return null
     }
-
-
 </script>
 
 <!-- cant fix this error; div should not have a onmousedown event handler -->
-<div id="ball" 
+<div bind:this={ball}
+     class="ball" 
      style="
-        top: {startY}px; 
-        left: {startX}px;
-        height: {HEIGHT}px;
-        width: {WIDTH}px;"
-     onmousedown="{onMouseDown}"></div>
-<style>
+        height: {ballData.size}px;
+        width: {ballData.size}px;"
+     onmousedown="{onMouseDown}">
+</div>
 
-#ball {
+<style>
+.ball {
   background-color: #FFFFFF;
   border-radius: 50%;
   position: absolute;

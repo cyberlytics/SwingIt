@@ -34,7 +34,7 @@
 
       <div class="obstacle" id="obstacle-2-1"></div>
       <div class="obstacle" id="obstacle-2-2"></div>
-      <div class="obstacle" id="obstacle-2-3"></div>
+      <div class="jumper" id="obstacle-2-3"></div>
       <div class="obstacle" id="obstacle-2-4"></div>
     
       <Ball startX=100 startY=300/>
@@ -46,7 +46,7 @@
       <div class="obstacle" id="obstacle-3-2"></div>
       <div class="obstacle" id="obstacle-3-3"></div>
       
-      <div class="water" id="water-3-1"></div>
+      <div class="booster" id="water-3-1"></div>
       <div class="water" id="water-3-2"></div>
       <div class="water" id="water-3-3"></div>
 
@@ -119,6 +119,11 @@
   right: 0;
 }
 
+.booster{
+  background-color: #dd9048;
+  border-radius: 30px;
+}
+
 .water {
   background-color: #5ACEEE;
   border-radius: 30px;
@@ -126,6 +131,10 @@
 
 .obstacle {
   background-color: #735845;
+}
+
+.jumper {
+  background-color: #e91616;
 }
 
 
