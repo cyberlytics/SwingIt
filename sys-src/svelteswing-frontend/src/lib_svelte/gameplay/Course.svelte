@@ -50,7 +50,7 @@
       <div class="water" id="water-3-2"></div>
       <div class="water" id="water-3-3"></div>
 
-      <Ball startX=900 startY=510/>
+      <Ball startX=100 startY=100/>
       <div class="goal" id="goal3"></div>
 
     {/if}
