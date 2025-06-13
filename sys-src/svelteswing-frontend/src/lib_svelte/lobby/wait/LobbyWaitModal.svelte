@@ -110,11 +110,13 @@
         background-color: rgba(255, 255, 255, 0.24);
         padding: 1rem;
         border-radius: 10px;
+        min-width: 150px;
+        overflow-y: auto;
     }
 
     .overview-section {
-        flex: 1;
-        min-width: 250px;
+        flex: 0.7;
+        min-width: 150px;
         background-color: rgba(255, 255, 255, 0.24);
         border-radius: 10px;
         padding: 1rem;
