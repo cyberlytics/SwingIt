@@ -25,6 +25,10 @@
         {
             identifier: ".booster",
             friction: 1.2
+        },
+        {
+            identifier: ".goal",
+            friction: 0
         }
     ]
     

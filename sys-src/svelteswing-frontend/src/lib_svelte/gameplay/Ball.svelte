@@ -20,7 +20,7 @@
     // -----------------------------------
     // HELPER
     let clickedX, clickedY
-
+    let isMovingToGoal = false;
 
     onMount(() => {
         // setup ball data
@@ -41,7 +41,8 @@
 	}
 
 	function onMouseUp(e) {
-        //gets difference between origin and current cursor
+        if (isMovingToGoal) return;
+        
 		const dx = e.clientX - clickedX;
 		const dy = e.clientY - clickedY;
 
@@ -53,6 +54,11 @@
 	}
 
 	function move() {
+        if (isMovingToGoal) {
+            animateToGoal();
+            return;
+        }
+
         updatePosition()
 
         // check for collisions with obstacles
@@ -65,11 +71,22 @@
             checkForSurface(element)  
         });
 
+        //check for goal
+        if (checkForGoal()) {
+            isMovingToGoal = true; 
+            animateToGoal(); 
+            return; 
+        }
+
         // makes the ball stop earlier
         // gives a more natural flow
 		if (Math.abs(ballData.velocityX) > 0.4 || Math.abs(ballData.velocityY) > 0.4) {
 		    requestAnimationFrame(move);
 		}
+        else {
+            ballData.velocityX = 0;
+            ballData.velocityY = 0;
+        }
 	}
 
 
@@ -131,6 +148,67 @@
             console.log(`On ${target.identifier}: ${ballData.velocityX}`)
             ballData.velocityX *= Number(target.friction)
             ballData.velocityY *= Number(target.friction)
+        }
+    }
+
+    function checkForGoal() {
+        const currentGoal = document.querySelector(".goal");
+        if (currentGoal) {
+            const goalRect = currentGoal.getBoundingClientRect();
+            const ballRect = ballData.obj.getBoundingClientRect();
+
+            const overlap = !(
+                goalRect.right < ballRect.left ||
+                goalRect.left > ballRect.right ||
+                goalRect.bottom < ballRect.top ||
+                goalRect.top > ballRect.bottom
+            );
+            return overlap;
+        }
+        return false;
+    }
+
+    // animate the ball to the center of the goal
+    function animateToGoal() {
+        const currentGoal = document.querySelector(".goal");
+        if (!currentGoal) return;
+
+        const goalRect = currentGoal.getBoundingClientRect();
+        const courseRect = document.getElementById('course').getBoundingClientRect();
+
+        const goalCenterX = (goalRect.left + goalRect.right) / 2 - courseRect.left;
+        const goalCenterY = (goalRect.top + goalRect.bottom) / 2 - courseRect.top;
+
+        const ballCenterX = ballData.posX + ballData.size / 2;
+        const ballCenterY = ballData.posY + ballData.size / 2;
+
+        const distanceX = goalCenterX - ballCenterX;
+        const distanceY = goalCenterY - ballCenterY;
+
+        const distance = Math.sqrt(distanceX * distanceX + distanceY * distanceY);
+
+        const rollSpeed = 5; 
+
+        if (distance > 2) { 
+            const normalizedDx = distanceX / distance;
+            const normalizedDy = distanceY / distance;
+
+            ballData.posX += normalizedDx * rollSpeed;
+            ballData.posY += normalizedDy * rollSpeed;
+
+            ballData.obj.style.transform = `translate(${ballData.posX}px, ${ballData.posY}px)`
+
+            requestAnimationFrame(animateToGoal); 
+        } else {
+            ballData.posX = goalCenterX - ballData.size / 2;
+            ballData.posY = goalCenterY - ballData.size / 2;
+            ballData.obj.style.transform = `translate(${ballData.posX}px, ${ballData.posY}px)`
+
+            ballData.velocityX = 0; 
+            ballData.velocityY = 0;
+            isMovingToGoal = false; 
+
+            alert("Glückwunsch! Ziel erreicht!"); 
         }
     }
 
