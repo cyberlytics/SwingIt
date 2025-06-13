@@ -2,27 +2,35 @@
   import { setContext } from "svelte";
   import Ball from "./Ball.svelte";
   import GoalPopup from "./GoalPopup.svelte";
-  import { writable } from "svelte/store";
 
   //active track
-	let track = 1;
+	let track = $state(1);
 
-  let showPopup = false;
-  let popupMessage = "Goal Reached!";
+  let showPopup = $state(false);
+  let popupMessage = $state("Goal Reached!");
 
-  const isGameActive = writable(true);
-  setContext('isGameActive', isGameActive);
+  let contextData = $state({ // Create a state object to hold context values
+        isGameActive: true,
+        strokeCount: 0,
+    });
+  
+  setContext('gameContext', contextData);
 
 	function setupTrack(newTrack) {
     track = newTrack;
     showPopup = false; 
-    $isGameActive = true; // reset game state
+    contextData.isGameActive = true; // reset game state
+    contextData.strokeCount = 0;
 	}
 
-  function displayGoalPopup() {
+  function displayGoalPopup(finalStrokeCount) {
     showPopup = true;
-    $isGameActive = false; // pause game state
-    popupMessage = "Hole in One!";
+    contextData.isGameActive = false; // pause game state
+    if (finalStrokeCount === 1) { 
+            popupMessage = `Hole in One!`;
+        } else {
+            popupMessage = `Goal reached! Strokes: ${finalStrokeCount}`; 
+        }
   }
 
   function dismissGoalPopup() {
@@ -35,6 +43,8 @@
   }
 
   setContext('showGoalPopup', displayGoalPopup);
+
+  let strokeDisplay = $derived(() => `Stroke: ${contextData.strokeCount}`);
 
 </script>
 
@@ -86,6 +96,8 @@
 {#if showPopup}
   <GoalPopup message={popupMessage} onDismiss={dismissGoalPopup} />
 {/if}
+
+<!--<p>{strokeDisplay}</p>-->
 
 <style>
 
