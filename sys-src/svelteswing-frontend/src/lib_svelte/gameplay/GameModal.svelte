@@ -3,10 +3,14 @@
     import Course from "./Course.svelte";
 </script>
 
-<div>
+<div class="game-modal">
   <!-- <Chat selectedLobbyId={3} />  -->
   <Course />
 </div>
 
 <style>
+    .game-modal {
+        margin-top: 110px;
+    }
+
 </style>

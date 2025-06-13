@@ -1,5 +1,5 @@
 <script>
-    import { onMount } from "svelte";
+    import { onMount, getContext } from "svelte";
     import { OBSTACLES } from "./EnvironmentData";
     import { SURFACES } from "./EnvironmentData";
 
@@ -16,6 +16,9 @@
         velocityY:0,
         size: 20
     }
+
+    const showGoalPopup = getContext('showGoalPopup');
+    const isGameActive = getContext('isGameActive');
 
     // -----------------------------------
     // HELPER
@@ -35,6 +38,8 @@
     })
 
 	function onMouseDown(e) {
+        if (!$isGameActive) return; // prevent interaction when game is not active
+
         //saves origin of cursor when the ball was clicked on
 		clickedX = e.clientX;
 		clickedY = e.clientY;
@@ -54,6 +59,12 @@
 	}
 
 	function move() {
+        if (!$isGameActive && !isMovingToGoal) { 
+            ballData.velocityX = 0;
+            ballData.velocityY = 0;
+            return;
+        }
+
         if (isMovingToGoal) {
             animateToGoal();
             return;
@@ -207,8 +218,7 @@
             ballData.velocityX = 0; 
             ballData.velocityY = 0;
             isMovingToGoal = false; 
-
-            alert("Glückwunsch! Ziel erreicht!"); 
+            showGoalPopup();
         }
     }
 

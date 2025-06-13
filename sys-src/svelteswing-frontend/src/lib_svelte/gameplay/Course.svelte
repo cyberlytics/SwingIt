@@ -1,21 +1,48 @@
 <script>
   import { setContext } from "svelte";
   import Ball from "./Ball.svelte";
-
+  import GoalPopup from "./GoalPopup.svelte";
+  import { writable } from "svelte/store";
 
   //active track
 	let track = 1;
 
+  let showPopup = false;
+  let popupMessage = "Goal Reached!";
+
+  const isGameActive = writable(true);
+  setContext('isGameActive', isGameActive);
+
 	function setupTrack(newTrack) {
     track = newTrack;
+    showPopup = false; 
+    $isGameActive = true; // reset game state
 	}
+
+  function displayGoalPopup() {
+    showPopup = true;
+    $isGameActive = false; // pause game state
+    popupMessage = "Hole in One!";
+  }
+
+  function dismissGoalPopup() {
+    showPopup = false;
+    if (track < 3) { 
+        setupTrack(track + 1);
+    } else {
+        setupTrack(1);
+    }
+  }
+
+  setContext('showGoalPopup', displayGoalPopup);
 
 </script>
 
-
+<!-- 
 <button on:click={() => setupTrack(1)}>Track 1</button>
 <button on:click={() => setupTrack(2)}>Track 2</button>
 <button on:click={() => setupTrack(3)}>Track 3</button>
+-->
 
 <div id="course">
     <div class="grass"></div>
@@ -55,6 +82,10 @@
 
     {/if}
 </div>
+
+{#if showPopup}
+  <GoalPopup message={popupMessage} onDismiss={dismissGoalPopup} />
+{/if}
 
 <style>
 
