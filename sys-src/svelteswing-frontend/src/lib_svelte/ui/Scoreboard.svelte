@@ -1,37 +1,32 @@
+<script>
+    let { players, tracks } = $props();
+    
+</script>
+
 <div class="scoreboard-container">
     <h2>Scoreboard</h2>
     <table>
         <thead>
             <tr>
                 <th></th>
-                <th>Track 1</th>
-                <th>Track 2</th>
-                <th>Track 3</th>
+                {#each tracks as trackName}
+                    <th>{trackName}</th>
+                {/each}
                 <th>Total</th>
             </tr>
         </thead>
         <tbody>
-            <tr>
-                <td>Player 1</td>
-                <td></td>
-                <td></td>
-                <td></td>
-                <td></td>
-            </tr>
-            <tr>
-                <td>Player 2</td>
-                <td></td>
-                <td></td>
-                <td></td>
-                <td></td>
-            </tr>
-            <tr>
-                <td>Player 3</td>
-                <td></td>
-                <td></td>
-                <td></td>
-                <td></td>
-            </tr>
+            {#each players as player}
+                <tr>
+                    <td>{player.name}</td>
+                    {#each tracks as trackName}
+                        <td>
+                            {player.scores[trackName] !== null ? player.scores[trackName] : ''}
+                        </td>
+                    {/each}
+                    <td>{player.total}</td>
+                </tr>
+            {/each}
         </tbody>
     </table>
 </div>
@@ -39,12 +34,13 @@
 <style>
     .scoreboard-container {
         font-family: sans-serif;
-        margin: 20px;
+        font-size: small;
+        margin: 15px;
     }
 
     .scoreboard-container h2 {
         text-align: center;
-        margin-bottom: 15px;
+        margin-bottom: 5px;
     }
 
     .scoreboard-container table {
