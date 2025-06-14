@@ -17,6 +17,8 @@
         size: 20
     }
 
+    let hasClickedBall = false;
+
     const showGoalPopup = getContext('showGoalPopup');
     const gameContext = getContext('gameContext');
 
@@ -54,16 +56,21 @@
             e.clientY <= rect.bottom
         );
 
-        if (!ballWasClicked) return;
-
-        //saves origin of cursor when the ball was clicked on
-        clickedX = e.clientX;
-        clickedY = e.clientY;
+        if (ballWasClicked){
+            //saves origin of cursor when the ball was clicked on
+            clickedX = e.clientX;
+            clickedY = e.clientY;
+            hasClickedBall = true;
+        }
+        else{
+            hasClickedBall = false;
+        }
 	}
 
 	function onMouseUp(e) {
         if (!gameContext.isGameActive) return; // prevent interaction when game is not active
         if (isMovingToGoal) return;
+        if (!hasClickedBall) return;
         
 		const dx = e.clientX - clickedX;
 		const dy = e.clientY - clickedY;
@@ -73,6 +80,7 @@
 		ballData.velocityY = -dy * 0.1;
 
         gameContext.strokeCount += 1;
+        hasClickedBall = false;
 		move();
 	}
 
