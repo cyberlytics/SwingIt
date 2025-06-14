@@ -35,18 +35,30 @@
         ballData.obj.style.transform = `translate(${ballData.posX}px, ${ballData.posY}px)`
 
 		document.addEventListener("mouseup", onMouseUp);
+        document.addEventListener("mousedown", onMouseDown);
 
         return () => {
             document.removeEventListener("mouseup", onMouseUp);
+            document.removeEventListener("mousedown", onMouseDown);
         }
     })
 
 	function onMouseDown(e) {
         if (!gameContext.isGameActive) return; // prevent interaction when game is not active
 
+        const rect = ball.getBoundingClientRect();
+        const ballWasClicked = (
+            e.clientX >= rect.left &&
+            e.clientX <= rect.right &&
+            e.clientY >= rect.top &&
+            e.clientY <= rect.bottom
+        );
+
+        if (!ballWasClicked) return;
+
         //saves origin of cursor when the ball was clicked on
-		clickedX = e.clientX;
-		clickedY = e.clientY;
+        clickedX = e.clientX;
+        clickedY = e.clientY;
 	}
 
 	function onMouseUp(e) {
@@ -255,8 +267,7 @@
      class="ball" 
      style="
         height: {ballData.size}px;
-        width: {ballData.size}px;"
-     onmousedown="{onMouseDown}">
+        width: {ballData.size}px;">
 </div>
 
 <style>
