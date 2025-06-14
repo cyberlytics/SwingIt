@@ -50,6 +50,7 @@ app.post("/api/createLobby", handler.authHandler, handler.createLobbyHandler);
 app.post("/api/searchLobbys", handler.authHandler, handler.searchLobbysHandler); 
 app.get("/api/playerCount", handler.authHandler, handler.playerCountHandler);
 app.post("/api/playerNames", handler.authHandler, handler.playerNameHandler);
+app.get("/api/getMaps", handler.authHandler, handler.getMapsHandler);
 app.post("/api/joinLobby", handler.authHandler, handler.joinLobbyHandler);
 app.delete("/api/leaveLobby", handler.authHandler, handler.leaveLobbyHandler);
 app.get("/api/chat/history", handler.authHandler, handler.chatHistoryHandler);

@@ -4,6 +4,8 @@ export const BACKEND_DATA = {
     login: "/api/loginUser",
     registration: "/api/registerUser",
     searchLobbys: "/api/searchLobbys",
+    createLobby: "/api/createLobby",
+    getMaps: "/api/getMaps",
     playerCount: "/api/playerCount",
     playerNames: "/api/playerNames",
     joinLobby: "/api/joinLobby",

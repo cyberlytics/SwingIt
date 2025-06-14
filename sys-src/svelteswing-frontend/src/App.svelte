@@ -14,10 +14,6 @@
 
   let isAuthenticated = $state(false)
 
-  function showHome() {
-    isAuthenticated = true
-  }
-
 </script>
 
 <main>
@@ -25,7 +21,7 @@
   {#if isAuthenticated == false}
     <h1>Svelte Swing</h1>
     <div class="auth">
-      <AuthManager onSuccess={showHome} userData={userData}/>
+      <AuthManager onSuccess={() => { isAuthenticated = true }} userData={userData}/>
     </div>
   {:else}
     <HomeScreenManager logout={() => {isAuthenticated = false}}/>
@@ -39,10 +35,10 @@
 
   :global(body) {
     background-image: url("https://external-content.duckduckgo.com/iu/?u=https%3A%2F%2Fstatic.vecteezy.com%2Fsystem%2Fresources%2Fpreviews%2F000%2F520%2F607%2Foriginal%2Fa-golf-course-vector.jpg&f=1&nofb=1&ipt=e9fd555d9584945165a1c74bca8e80113e05a45f84005106453e494bcc9ddea0");
-    background-size: cover;           /* Ensures the image covers the entire screen */
-    background-repeat: no-repeat;     /* Prevents tiling */
-    background-position: center;      /* Centers the image */
-    margin: 0;                        /* Removes default margin */
+    background-size: cover;           
+    background-repeat: no-repeat;     
+    background-position: center;      
+    margin: 0;                        
     min-height: 100vh;
   }
 
