@@ -37,7 +37,7 @@ export async function startGameHandler(req, res) {
     const wss = req.app.locals.wss;
 
     const payload = {
-      topic: "startGame",
+      topic: `start_${lobbyId}`,
       data: null
     };
 

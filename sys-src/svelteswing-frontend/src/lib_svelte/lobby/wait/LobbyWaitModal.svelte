@@ -82,7 +82,7 @@
     const socket = new WebSocket(backendData.websocket, [userData.token]);
     socket.onmessage = (event) => {
         const data = JSON.parse(event.data);
-        if(data.topic !== 'startGame') return; // ignore other topics
+        if(data.topic !== `start_${selectedLobbyId}`) return; // ignore other topics
         options.startGame()    
     };
 
