@@ -24,11 +24,11 @@
         options.home();
     }
 
-    function handleStartGame() {
+    function handleStartGame(selectedLobbyId) {
 
         // TODO call to backend
 
-        options.startGame();
+        options.startGame(selectedLobbyId);
     }
 
 </script>
@@ -52,7 +52,7 @@
             <Button variant="secondary" size="medium" handleClick={() => handleDisconnect(selectedLobbyId)}>
                 Disconnect
             </Button>
-            <Button variant="primary" size="large" width="large" handleClick={() => handleStartGame()}>
+            <Button variant="primary" size="large" width="large" handleClick={() => handleStartGame(selectedLobbyId)}>
                 GO
             </Button>
         </div>

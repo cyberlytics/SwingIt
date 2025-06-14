@@ -2,6 +2,8 @@
     import Chat from "../ui/Chat.svelte";
     import Course from "./Course.svelte";
     import Scoreboard from "../ui/Scoreboard.svelte"; 
+
+    let { selectedLobbyId } = $props();
 </script>
 
 <div class="game-modal">
@@ -11,7 +13,7 @@
         <Scoreboard />
     </div>
     <div class="chat-container">
-        <Chat selectedLobbyId={3} />
+        <Chat selectedLobbyId={selectedLobbyId} />
     </div>
   </div>
   

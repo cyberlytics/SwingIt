@@ -20,7 +20,7 @@
         createLobby:    ()=>{currentWidgets=[LobbyCreateModal]},
         joinLobby:      (id)=>{lobbyIdToJoin = id; currentWidgets=[LobbyWaitModal]},
         options:        ()=>{currentWidgets=[LobbySearchModal]},
-        startGame:      ()=>{currentWidgets=[GameModal]},
+        startGame:      (id)=>{lobbyIdToJoin = id; currentWidgets=[GameModal]},
         logout:         ()=>{logout()}
     }
 
@@ -31,7 +31,7 @@
     <Profile/>
     {#each currentWidgets as widget}
         {@const Component = widget}
-        {#if Component === LobbyWaitModal}
+        {#if Component === LobbyWaitModal || Component === GameModal}
             <Component options={OPTIONS} selectedLobbyId={lobbyIdToJoin}/>
         {:else}
             <Component options={OPTIONS}/>
