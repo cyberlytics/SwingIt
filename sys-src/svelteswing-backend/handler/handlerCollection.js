@@ -7,11 +7,12 @@ export { authHandler } from './authHandler.js';
 export { createLobbyHandler } from './createLobbyHandler.js';
 export { searchLobbysHandler } from './searchLobbysHandler.js';
 export { playerCountHandler } from './playerCountHandler.js';
-export { getMapsHandler} from './getMapsHandler.js';
+export { checkOwnership } from './checkOwnershipHandler.js'
 
 export { playerNameHandler } from './playerNameHandler.js';
 export { joinLobbyHandler } from './joinLobbyHandler.js';
 export { leaveLobbyHandler } from './leaveLobbyHandler.js';
+export { startGameHandler } from './startGameHandler.js'
 
 // chat management
 export { chatHistoryHandler } from './chatHistoryHandler.js';

@@ -11,7 +11,9 @@ export const BACKEND_DATA = {
     joinLobby: "/api/joinLobby",
     leaveLobby: "/api/leaveLobby",
     chatHistory: "/api/chat/history",
-    chatSend: "/api/chat/send"
+    chatSend: "/api/chat/send",
+    checkOwnership: "/api/checkOwnership",
+    startGame: "/api/startGame"
   },
   websocket: "ws://localhost:8888",
 }

@@ -41,8 +41,7 @@ export async function createLobbyHandler(req, res) {
   // generate a unique code for the lobby
   const code = await generateUniqueCode();
 
-  const ownerId = 1;
-  // TODO: replace with user id from session
+  const ownerId = req.user.id;
 
   try {
     const result = await query('INSERT INTO lobby (name, code, owner) VALUES (?, ?, ?)', [name, code, ownerId]);
