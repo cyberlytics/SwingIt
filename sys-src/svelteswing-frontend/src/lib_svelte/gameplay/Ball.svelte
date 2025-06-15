@@ -2,10 +2,13 @@
     import { onMount, getContext } from "svelte";
     import { OBSTACLES } from "./EnvironmentData";
     import { SURFACES } from "./EnvironmentData";
+    import { addTopicListener } from "../stores/websocket";
+    import { apiRequest } from "../services/requests";
 
     // -----------------------------------
     // BALL SETUP
-    let { startX, startY } = $props()
+    let { startX, startY, playable } = $props()
+    // TODO add player name and id to props
 
     let ball
     let ballData = {
@@ -21,6 +24,11 @@
 
     const showGoalPopup = getContext('showGoalPopup');
     const gameContext = getContext('gameContext');
+
+    let backendData = getContext("BACKEND_DATA")
+    let userData = getContext("USER_DATA");
+
+    let lobbyId = 26; // TODO make dynamic
 
     // -----------------------------------
     // HELPER
@@ -39,14 +47,17 @@
 		document.addEventListener("mouseup", onMouseUp);
         document.addEventListener("mousedown", onMouseDown);
 
+        receiveBallMovement(); // listen for ball movement updates
         return () => {
             document.removeEventListener("mouseup", onMouseUp);
             document.removeEventListener("mousedown", onMouseDown);
         }
+
     })
 
 	function onMouseDown(e) {
         if (!gameContext.isGameActive) return; // prevent interaction when game is not active
+        if (!playable) return; // prevent interaction when ball is not playable
 
         const rect = ball.getBoundingClientRect();
         const ballWasClicked = (
@@ -82,7 +93,33 @@
         gameContext.strokeCount += 1;
         hasClickedBall = false;
 		move();
+
+        // send ball movement to server
+        sendBallMovement();
 	}
+
+    // This function can be used to send the ball movement to the server
+    async function sendBallMovement() {
+        await apiRequest(backendData.host + backendData.endpoints.ballMoved, {
+            method: 'POST',
+            body: JSON.stringify({
+                velocityX: ballData.velocityX,
+                velocityY: ballData.velocityY,
+            }),
+            headers: {
+                "Authorization": `Bearer ${userData.token}`
+            }
+        });
+    }
+
+    function receiveBallMovement() {
+        console.log('Setting up ball movement listener...');
+        addTopicListener(`ballMoved_${lobbyId}`, (data) => {
+            console.log('Received ball movement:', data);
+            // todo update ball position based on received data
+            // todo check if we are in the played ball
+        });
+    }
 
 	function move() {
         if (!gameContext.isGameActive && !isMovingToGoal) { 
@@ -144,8 +181,6 @@
 
         const collRect = getIntersectingElementWith(target.identifier);
         if (collRect != null) {
-            console.log(`On ${target.identifier}`)
-
             // this is the distance between sides that will be the smallest if the ball is colliding with the obstacle
             const b_collision = collRect.bottom - ballRect.top 
             const t_collision = ballRect.bottom - collRect.top
@@ -182,7 +217,6 @@
 
         const collRect = getIntersectingElementWith(target.identifier);
         if (collRect != null) {
-            console.log(`On ${target.identifier}: ${ballData.velocityX}`)
             ballData.velocityX *= Number(target.friction)
             ballData.velocityY *= Number(target.friction)
         }
@@ -272,18 +306,48 @@
 
 <!-- cant fix this error; div should not have a onmousedown event handler -->
 <div bind:this={ball}
-     class="ball" 
+    class="ball {playable ? 'playable' : 'unplayable'}" 
      style="
         height: {ballData.size}px;
         width: {ballData.size}px;">
+        {#if !playable}
+        <!-- todo make variable-->
+        <!-- todo maybe display "YOU" on own ball -->
+        <div class="ball-nametag">NAME TAG</div>
+        {/if}
 </div>
 
 <style>
 .ball {
-  background-color: #FFFFFF;
   border-radius: 50%;
   position: absolute;
-  z-index: 4!important;
+}
+
+.ball.playable {
+    cursor: pointer;
+    background-color: #FFFFFF;
+    z-index: 6!important;
+}
+
+.ball.playable:hover {
+    background-color: #F0F0F0;
+}
+
+.ball.unplayable {
+    cursor: not-allowed!important; /* Shows that ball ist not clickable */
+    pointer-events: none!important; /* Prevents interaction */
+    background-color: #858585;
+    z-index: 4!important;
+}
+
+.ball-nametag {
+    position: absolute;
+    left: 30px;
+    color: #000000;
+    font-size: 12px;
+    pointer-events: none;  /* Prevents mouse events on the nametag */
+    width: 200px;
+    text-align: left;
 }
 
 </style>

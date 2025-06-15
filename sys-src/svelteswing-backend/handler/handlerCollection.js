@@ -17,3 +17,6 @@ export { startGameHandler } from './startGameHandler.js'
 // chat management
 export { chatHistoryHandler } from './chatHistoryHandler.js';
 export { chatSendMessageHandler } from './chatSendMessageHandler.js';
+
+// gameplay management
+export { ballMovedHandler } from './ballMovedHandler.js';

@@ -16,6 +16,8 @@
   
   setContext('gameContext', contextData);
 
+  
+
 	function setupTrack(newTrack) {
     track = newTrack;
     showPopup = false; 
@@ -48,12 +50,6 @@
 
 </script>
 
-<!-- 
-<button on:click={() => setupTrack(1)}>Track 1</button>
-<button on:click={() => setupTrack(2)}>Track 2</button>
-<button on:click={() => setupTrack(3)}>Track 3</button>
--->
-
 <div id="course">
     <div class="grass"></div>
 
@@ -64,7 +60,11 @@
 
     {#if track === 1}
 
-      <Ball startX=100 startY=300/>
+    <Ball startX={100} startY={300} playable={true} />
+    <!-- TODO loop over other players-->
+    <!-- TODO add paramters playerName and playerId-->
+      <Ball startX={200} startY={200} playable={false} />
+      <Ball startX={300} startY={300} playable={false} />
       <div class="goal" id="goal1"></div>
 
     {:else if track === 2}
