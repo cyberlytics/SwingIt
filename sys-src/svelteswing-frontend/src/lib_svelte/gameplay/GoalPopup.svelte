@@ -2,19 +2,14 @@
     import { fly } from 'svelte/transition'; 
 
     let {
-        message = "Hole In One", 
-        onDismiss = () => {}        
+        message = "Hole In One",     
     } = $props(); 
-
-    function dismissPopup() {
-        onDismiss(); 
-    }
 </script>
 
 <div class="goal-popup-overlay" transition:fly={{ y: -50, duration: 300 }}>
     <div class="goal-popup-content">
-        <h2>{message}</h2> <p>Waiting for Players...</p>
-        <!--<button onclick={dismissPopup}>OK / Next Track</button>-->
+        <h2>{message}</h2> 
+        <p>Waiting for Players...</p>
     </div>
 </div>
 

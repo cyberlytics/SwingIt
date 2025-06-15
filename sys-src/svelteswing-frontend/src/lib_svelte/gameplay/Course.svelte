@@ -31,16 +31,17 @@
         } else {
             popupMessage = `Goal reached! Strokes: ${finalStrokeCount}`; 
         }
+
+        // TODO: Send message to server to update the game state and notify other players
   }
 
-  function dismissGoalPopup() {
-    showPopup = false;
-    if (track < 3) { 
-        setupTrack(track + 1);
-    } else {
-        setupTrack(1);
-    }
+  // Function to advance all players to the next track
+  function advanceToNextTrack() {
+    const nextTrack = (track < 3) ? track + 1 : 1;
+    setupTrack(nextTrack);
   }
+
+  // TODO: WebSocket part
 
   setContext('showGoalPopup', displayGoalPopup);
 
@@ -94,7 +95,7 @@
 </div>
 
 {#if showPopup}
-  <GoalPopup message={popupMessage} onDismiss={dismissGoalPopup} />
+  <GoalPopup message={popupMessage} />
 {/if}
 
 <!--<p>{strokeDisplay}</p>-->
