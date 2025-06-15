@@ -6,6 +6,7 @@
     import { onMount } from "svelte";
     import { apiRequest } from "../../services/requests";
     import { getContext } from "svelte";
+    import { addTopicListener } from "../../stores/websocket";
     
     let gameOptions = $state({
         // default config
@@ -78,13 +79,11 @@
         }
     }
 
+    
     // websocket connection for real-time updates
-    const socket = new WebSocket(backendData.websocket, [userData.token]);
-    socket.onmessage = (event) => {
-        const data = JSON.parse(event.data);
-        if(data.topic !== `start_${selectedLobbyId}`) return; // ignore other topics
-        options.startGame()    
-    };
+    addTopicListener(`start_${selectedLobbyId}`, () => {
+        options.startGame();
+    });
 
 </script>
 

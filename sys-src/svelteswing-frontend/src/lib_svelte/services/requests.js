@@ -15,7 +15,7 @@ export const BACKEND_DATA = {
     checkOwnership: "/api/checkOwnership",
     startGame: "/api/startGame"
   },
-  websocket: "ws://localhost:8888",
+  webSocket: "ws://localhost:8888",
 }
 
 // API helper function
