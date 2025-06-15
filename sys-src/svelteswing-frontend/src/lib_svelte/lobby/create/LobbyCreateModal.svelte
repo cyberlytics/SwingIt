@@ -1,5 +1,4 @@
 <script>
-    import LobbyListSection from "./LobbyListSection.svelte";
     import LobbyOptionsSection from "./LobbyOptionsSection.svelte";
     import Button from "../../ui/Button.svelte";
     import { getContext } from "svelte";
@@ -14,30 +13,36 @@
     });
     let { options } = $props()
 
-    let selectedMapId = $state(null); 
-    
-    function handleMapSelectionFromChild(newSelectedId) {
-        selectedMapId = newSelectedId;
-    }
-
     async function handleCreateLobby() {
-        if (selectedMapId) {
         try {
             const data = await apiRequest(backendData.host + backendData.endpoints.createLobby, {
                 method: 'POST',
                 body: JSON.stringify({
-                    id: selectedMapId,
                     name: lobbyName.name
                 }),
                 headers: {
                     "Authorization": `Bearer ${userData.token}`
                 }
-            });
 
+            });
+            // join lobby after successfull lobby creation
+            joinLobby(data.id)
         } catch (e) {
             console.error(e);
         }
-        }
+    }
+
+    async function joinLobby(selectedLobbyId) {
+
+        await apiRequest(backendData.host + backendData.endpoints.joinLobby, {
+            method: 'POST',
+            body: JSON.stringify({ lobbyId: selectedLobbyId }), 
+            headers: {
+                "Authorization": `Bearer ${userData.token}`
+            }
+        });
+
+        options.joinLobby(selectedLobbyId)
     }
      
 </script>
@@ -45,10 +50,7 @@
 <div class="modal-container">
     <div class="modal-content">
         <div class="sections-container">
-            <div class="list-section">
-                <LobbyListSection selectedMapId={selectedMapId} onSelectMap={handleMapSelectionFromChild}/>
-            </div>
-            <div class="filter-section">
+            <div class="options-section">
                 <LobbyOptionsSection bind:name={lobbyName}/>
             </div>
         </div>
@@ -56,7 +58,7 @@
             <Button variant="secondary" size="medium" handleClick={() => options.home()}>
                 ← Back
             </Button>
-            <Button variant="primary" size="large" width="large" disabled={!selectedMapId} handleClick={handleCreateLobby}>
+            <Button variant="primary" size="large" width="large" handleClick={handleCreateLobby}>
                 CREATE
             </Button>
         </div>
@@ -107,15 +109,7 @@
         margin-top: auto;
     }
 
-    .list-section {
-        flex: 1;
-        min-width: 0;
-        background-color: rgba(255, 255, 255, 0.24);
-        padding: 1rem;
-        border-radius: 10px;
-    }
-
-    .filter-section {
+    .options-section {
         flex: 1;
         min-width: 250px;
         background-color: rgba(255, 255, 255, 0.24);
@@ -127,7 +121,7 @@
             flex-direction: column;
         }
 
-        .filter-section {
+        .options-section {
             border-top: 1px solid rgba(255, 255, 255, 0.2);
             padding-top: 1rem;
         }

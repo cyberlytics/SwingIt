@@ -3,16 +3,49 @@
     import LobbyOverviewSection from "./LobbyOverviewSection.svelte";
     import Chat from "../../ui/Chat.svelte";
     import Button from "../../ui/Button.svelte";
+    import { onMount } from "svelte";
     import { apiRequest } from "../../services/requests";
     import { getContext } from "svelte";
     
+    let gameOptions = $state({
+        // default config
+        // should be loaded dynamicly
+        maxMapCount: 3,
+        mapCount: 3
+    })
     let backendData = getContext("BACKEND_DATA")
     let userData = getContext("USER_DATA");
 
     let { options, selectedLobbyId } = $props();
 
-    function handleDisconnect(selectedLobbyId) {
+    let isOwner = $state()
 
+    onMount(() => {
+        // todo optionSetup
+        // loadMapOptions()
+
+        checkOwnership()
+    })
+
+    async function checkOwnership() {
+        try{
+            await apiRequest(backendData.host + backendData.endpoints.checkOwnership, {
+                method: 'POST',
+                body: JSON.stringify({
+                    lobbyId: selectedLobbyId
+                }),
+                headers: {
+                    "Authorization": `Bearer ${userData.token}`
+                }
+            });
+            isOwner = true
+        } catch (e){
+            isOwner = false
+        }
+        
+    }
+    
+    function handleDisconnect(selectedLobbyId) {
         apiRequest(backendData.host + backendData.endpoints.leaveLobby, {
             method: 'DELETE',
             body: JSON.stringify({ lobbyId: selectedLobbyId }), 
@@ -24,12 +57,34 @@
         options.home();
     }
 
-    function handleStartGame() {
-
+    async function handleStartGame() {
+        
         // TODO call to backend
+        if (isOwner) {
+            try{
+                await apiRequest(backendData.host + backendData.endpoints.startGame, {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        lobbyId: selectedLobbyId
+                    }),
+                    headers: {
+                        "Authorization": `Bearer ${userData.token}`
+                    }
+                });
+            } catch (e){
+                console.log(e)
+            }
 
-        options.startGame();
+        }
     }
+
+    // websocket connection for real-time updates
+    const socket = new WebSocket(backendData.websocket, [userData.token]);
+    socket.onmessage = (event) => {
+        const data = JSON.parse(event.data);
+        if(data.topic !== `start_${selectedLobbyId}`) return; // ignore other topics
+        options.startGame()    
+    };
 
 </script>
 
@@ -37,9 +92,11 @@
     <div class="modal-content">
         <div class="sections-container">
             <div class="left-column">
+                {#if isOwner}
                 <div class="overview-section">
-                    <LobbyOverviewSection />
+                    <LobbyOverviewSection bind:gameOptions/>
                 </div>
+                {/if}
                 <div class="player-section">
                     <LobbyPlayerSection selectedLobbyId={selectedLobbyId} />
                 </div>
@@ -52,9 +109,12 @@
             <Button variant="secondary" size="medium" handleClick={() => handleDisconnect(selectedLobbyId)}>
                 Disconnect
             </Button>
-            <Button variant="primary" size="large" width="large" handleClick={() => handleStartGame()}>
+            {#if isOwner}
+            <Button variant="primary" size="large" width="large" handleClick={handleStartGame}>
                 GO
             </Button>
+            {/if}
+            
         </div>
     </div>
 </div>
