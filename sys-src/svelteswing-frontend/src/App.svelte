@@ -3,6 +3,8 @@
   import HomeScreenManager from './lib_svelte/home/HomeScreenManager.svelte';
   import { BACKEND_DATA } from './lib_svelte/services/requests';
   import { setContext } from 'svelte';
+  import { getWebSocketManager } from './lib_svelte/stores/websocket';
+
 
   let userData = $state({
     username: "",
@@ -14,6 +16,11 @@
 
   let isAuthenticated = $state(false)
 
+  function handleAuthSuccess() {
+    isAuthenticated = true;
+    getWebSocketManager(BACKEND_DATA, userData);
+  }
+
 </script>
 
 <main>
@@ -21,7 +28,7 @@
   {#if isAuthenticated == false}
     <h1>Svelte Swing</h1>
     <div class="auth">
-      <AuthManager onSuccess={() => { isAuthenticated = true }} userData={userData}/>
+      <AuthManager onSuccess={handleAuthSuccess} userData={userData}/>
     </div>
   {:else}
     <HomeScreenManager logout={() => {isAuthenticated = false}}/>
