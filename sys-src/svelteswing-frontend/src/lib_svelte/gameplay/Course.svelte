@@ -16,7 +16,7 @@
   
   setContext('gameContext', contextData);
 
-	function setupTrack(newTrack) {
+	export function setupTrack(newTrack) {
     track = newTrack;
     showPopup = false; 
     contextData.isGameActive = true; // reset game state
@@ -33,7 +33,7 @@
         }
   }
 
-  function dismissGoalPopup() {
+  export function dismissGoalPopup() {
     showPopup = false;
     if (track < 3) { 
         setupTrack(track + 1);
