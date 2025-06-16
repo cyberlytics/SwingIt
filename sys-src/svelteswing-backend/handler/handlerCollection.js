@@ -2,6 +2,7 @@
 export { registerUserHandler } from './registerUserHandler.js';
 export { loginUserHandler } from './loginUserHandler.js';
 export { authHandler } from './authHandler.js';
+export { userDisconnectHandler } from './userDisconnectHandler.js';
 
 // lobby management
 export { createLobbyHandler } from './createLobbyHandler.js';

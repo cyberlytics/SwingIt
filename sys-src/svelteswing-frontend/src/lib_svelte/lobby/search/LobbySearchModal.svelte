@@ -44,7 +44,8 @@
 
         options.joinLobby(selectedLobbyId)
     }
-     
+
+    // TODO websocket live update on user leave/join
 </script>
 
 <div class="modal-container">

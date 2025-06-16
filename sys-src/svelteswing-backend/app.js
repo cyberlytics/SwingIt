@@ -39,6 +39,11 @@ wss.on('connection', (ws, req) => {
     ws.close(4002, 'Invalid token');
     return;
   }
+
+  // do something when user is gone
+  ws.on('close', () => {
+    handler.userDisconnectHandler(req, wss);
+  });
 });
 
 // WebSocket server need to be accessible in handlers

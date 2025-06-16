@@ -33,6 +33,7 @@
         loadPlayers(selectedLobbyId);
     });
 
+// TODO websocket connection to update player list in real-time
 </script>
 
 <div class="player-list">
