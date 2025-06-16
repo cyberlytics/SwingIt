@@ -33,7 +33,7 @@
                     "Authorization": `Bearer ${userData.token}`
                 }
             });
-            players = data.playerNames;
+            players = data.players;
 
         } catch (e) {
             error = 'Fehler beim Laden der Lobbies';

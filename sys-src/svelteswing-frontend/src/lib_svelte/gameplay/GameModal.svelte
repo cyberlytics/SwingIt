@@ -6,8 +6,9 @@
 
     let { selectedLobbyId, players: initialPlayers } = $props();
 
-    let players = $state(initialPlayers.map(playerName => ({
-        name: playerName,
+    let players = $state(initialPlayers.map(playerObject => ({
+        id: playerObject.id,
+        name: playerObject.name,
         scores: { "Track 1": 0, "Track 2": 0, "Track 3": 0 },
         total: 0
     })));
