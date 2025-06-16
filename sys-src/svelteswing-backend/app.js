@@ -3,10 +3,15 @@ import * as handler from "./handler/handlerCollection.js";
 import { config } from "./config.js";
 import { WebSocketServer } from 'ws';
 import jwt from "jsonwebtoken";
+import cors from "cors";
 
 const PORT = config.port;
 const app = express();
 app.use(express.json());
+app.use(cors({
+  origin: "http://127.0.0.1",
+  credentials: true 
+}));
 
 // send back hello world json object
 app.get("/api/hello", (req, res) => {
