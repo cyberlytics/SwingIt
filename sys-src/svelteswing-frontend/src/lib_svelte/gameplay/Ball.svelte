@@ -50,10 +50,10 @@
 
         const rect = ball.getBoundingClientRect();
         const ballWasClicked = (
-            e.clientX >= rect.left &&
-            e.clientX <= rect.right &&
-            e.clientY >= rect.top &&
-            e.clientY <= rect.bottom
+            e.clientX >= rect.left-10 &&
+            e.clientX <= rect.right+10 &&
+            e.clientY >= rect.top-10 &&
+            e.clientY <= rect.bottom+10
         );
 
         if (ballWasClicked){
@@ -270,7 +270,6 @@
     }
 </script>
 
-<!-- cant fix this error; div should not have a onmousedown event handler -->
 <div bind:this={ball}
      class="ball" 
      style="
@@ -284,6 +283,7 @@
   border-radius: 50%;
   position: absolute;
   z-index: 4!important;
+  pointer-events: none; /*necessary for chromium based browsers*/
 }
 
 </style>
