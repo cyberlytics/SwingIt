@@ -19,9 +19,9 @@ export function addTopicListener(topic, callback) {
 
     if (webSocketManager.WebSocket && webSocketManager.WebSocket.readyState === WebSocket.OPEN) {
         webSocketManager.WebSocket.addEventListener('message', (event) => {
-        const data = JSON.parse(event.data);
-        if (data.topic === topic) {
-            webSocketManager.listeners[topic](data);
+        const eventData = JSON.parse(event.data);
+        if (eventData.topic === topic) {
+            webSocketManager.listeners[topic](eventData.data);
         }
         });
     }

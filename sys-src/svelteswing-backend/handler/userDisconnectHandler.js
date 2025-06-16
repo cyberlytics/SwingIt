@@ -4,9 +4,8 @@ import util from "util";
 const query = util.promisify(connection.query).bind(connection);
 
 export async function userDisconnectHandler(req, wss) {
-
   const userId = req.user.id;
-  
+
   // get lobby of the user
   let findQuery = `
     SELECT lobby_id
@@ -19,7 +18,6 @@ export async function userDisconnectHandler(req, wss) {
 
   const lobbyId = findResults[0]?.lobby_id;
 
-
   // leave lobby by removing the user from the lobby_user table
   let deleteQuery = `
     DELETE FROM lobby_user
@@ -30,7 +28,7 @@ export async function userDisconnectHandler(req, wss) {
   await query(deleteQuery, deleteParams);
 
   // inform other users in the lobby
-  
+
   const payload = {
     topic: "userDisconnected",
     data: {
@@ -40,9 +38,9 @@ export async function userDisconnectHandler(req, wss) {
   };
 
   // send the payload to all connected clients in the lobby
-    wss.clients.forEach(client => {
-      if (client.readyState === client.OPEN) {
-        client.send(JSON.stringify(payload));
-      }
-    });
+  wss.clients.forEach(client => {
+    if (client.readyState === client.OPEN) {
+      client.send(JSON.stringify(payload));
+    }
+  });
 }

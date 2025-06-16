@@ -3,6 +3,7 @@
     import { apiRequest } from '../../services/requests';
     import { onMount } from 'svelte';
     import { getContext } from 'svelte';
+    import { addTopicListener } from "../../stores/websocket";
 
     let players = $state([]);
     let backendData = getContext("BACKEND_DATA")
@@ -33,7 +34,21 @@
         loadPlayers(selectedLobbyId);
     });
 
-// TODO websocket connection to update player list in real-time
+    // websocket listener to update player list in real-time
+
+    addTopicListener("userJoined", (data) => {
+        console.log("User joined:", [{data: data, lobbyId: data.lobbyId, selectedLobbyId: selectedLobbyId}]);
+        if (data.lobbyId === selectedLobbyId) {
+            loadPlayers(selectedLobbyId);
+        }
+    });
+    
+    addTopicListener("userDisconnected", (data) => {
+        console.log("User dis:", [{data: data, lobbyId: data.lobbyId, selectedLobbyId: selectedLobbyId}]);
+        if (data.lobbyId === selectedLobbyId) {
+            loadPlayers(selectedLobbyId);
+        }
+    });
 </script>
 
 <div class="player-list">

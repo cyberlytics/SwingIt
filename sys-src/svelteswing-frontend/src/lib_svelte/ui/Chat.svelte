@@ -71,7 +71,7 @@
     // 
     
     addTopicListener('chatMessage', (data) => {
-        const message = data.data;
+        const message = data;
         messages = [...messages, {
             id: message.id,
             user: message.username,
