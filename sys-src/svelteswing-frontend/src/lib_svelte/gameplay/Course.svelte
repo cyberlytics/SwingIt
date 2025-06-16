@@ -1,5 +1,5 @@
 <script>
-  import { setContext } from "svelte";
+  import { getContext, setContext } from "svelte";
   import Ball from "./Ball.svelte";
   import GoalPopup from "./GoalPopup.svelte";
 
@@ -12,7 +12,10 @@
   let contextData = $state({ // Create a state object to hold context values
         isGameActive: true,
         strokeCount: 0,
+        currentTrackId: 1
     });
+
+  const handleGoalReachedCallback = getContext('handleGoalReached');
   
   setContext('gameContext', contextData);
 
@@ -23,6 +26,7 @@
     showPopup = false; 
     contextData.isGameActive = true; // reset game state
     contextData.strokeCount = 0;
+    contextData.currentTrackId = newTrack;
 	}
 
   function displayGoalPopup(finalStrokeCount) {
@@ -33,6 +37,8 @@
         } else {
             popupMessage = `Goal reached! Strokes: ${finalStrokeCount}`; 
         }
+
+        handleGoalReachedCallback(contextData.currentTrackId, finalStrokeCount);
   }
 
   function dismissGoalPopup() {
@@ -45,9 +51,6 @@
   }
 
   setContext('showGoalPopup', displayGoalPopup);
-
-  let strokeDisplay = $derived(() => `Stroke: ${contextData.strokeCount}`);
-
 </script>
 
 <div id="course">

@@ -58,7 +58,7 @@
         options.home();
     }
 
-    async function handleStartGame() {
+    async function handleStartGame(selectedLobbyId) {
         
         // TODO call to backend
         if (isOwner) {
@@ -82,7 +82,7 @@
     
     // websocket connection for real-time updates
     addTopicListener(`start_${selectedLobbyId}`, () => {
-        options.startGame();
+        options.startGame(selectedLobbyId);
     });
 
 </script>
@@ -109,7 +109,7 @@
                 Disconnect
             </Button>
             {#if isOwner}
-            <Button variant="primary" size="large" width="large" handleClick={handleStartGame}>
+            <Button variant="primary" size="large" width="large" handleClick={handleStartGame(selectedLobbyId)}>
                 GO
             </Button>
             {/if}
