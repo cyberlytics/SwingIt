@@ -1,5 +1,12 @@
 <script>
+    import { onMount } from "svelte";
 
+
+    // temporary max value
+    // should be set dynamicly depending on map count
+
+    let { gameOptions = $bindable() } = $props()
+    
 </script>
 
 <div>
@@ -8,14 +15,13 @@
             <h3>Map</h3>
             <div class="map-container">
                 <div class="map-image">
-                    [Insert Image Here]
+                    <h3>
+	                    {gameOptions.mapCount}
+                    </h3>
+                    <div class="slidecontainer">
+                        <input type="range" min="1" max="{gameOptions.maxMapCount}" bind:value="{gameOptions.mapCount}">
+                    </div>
                 </div>
-            </div>
-        </div>
-        <div class="overview-mode-section">
-            <h3>Mode</h3>
-            <div class="mode-container">
-                [Insert Mode Here]
             </div>
         </div>
     </div>
@@ -29,8 +35,7 @@
         align-items: flex-start; 
     }
 
-    .overview-map-section,
-    .overview-mode-section {
+    .overview-map-section {
         flex: 1; 
         min-width: 120px; 
     }
@@ -52,13 +57,6 @@
         padding: 10px;
     }
 
-    .mode-container {
-        padding: 10px;
-        background-color: #f1f7f2; 
-        border-radius: 5px;
-        color: black;
-    }
-
     h3 {
         margin-bottom: 5px; 
     }
@@ -67,13 +65,9 @@
         .overview-content-wrapper {
             flex-direction: column;
         }
-        .overview-map-section,
-        .overview-mode-section {
+        .overview-map-section {
             width: 100%; 
             min-width: unset;
-        }
-        .mode-container {
-            margin-top: 10px;
         }
     }
 </style>
