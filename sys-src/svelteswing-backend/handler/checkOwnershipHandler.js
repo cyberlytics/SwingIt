@@ -2,6 +2,13 @@ import { connection } from "../db/db.js";
 export function checkOwnership(req, res, next) {
   const { lobbyId } = req.body || {};
 
+  if (!req.body || !req.body.lobbyId) {
+    return res.status(400).json({ message: "Lobby ID is required" });
+  }
+
+  if (!req.user || !req.user.id) {
+    return res.status(400).json({ message: "User ID is required" });
+  }
 
   // base query
   let query = "SELECT owner FROM lobby";
