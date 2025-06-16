@@ -13,6 +13,7 @@
     let currentWidgets = $state([Menu])
 
     let lobbyIdToJoin = $state(null);
+    let playersForGame = $state([]);
 
     const OPTIONS = { 
         home:           ()=>{currentWidgets=[Menu]},
@@ -20,7 +21,11 @@
         createLobby:    ()=>{currentWidgets=[LobbyCreateModal]},
         joinLobby:      (id)=>{lobbyIdToJoin = id; currentWidgets=[LobbyWaitModal]},
         options:        ()=>{currentWidgets=[LobbySearchModal]},
-        startGame:      (id)=>{lobbyIdToJoin = id; currentWidgets=[GameModal]},
+        startGame:     (id, players)=>{
+            lobbyIdToJoin = id; 
+            playersForGame = players;
+            currentWidgets=[GameModal]
+        },
         logout:         ()=>{logout()}
     }
 
@@ -31,8 +36,10 @@
     <Profile/>
     {#each currentWidgets as widget}
         {@const Component = widget}
-        {#if Component === LobbyWaitModal || Component === GameModal}
+        {#if Component === LobbyWaitModal}
             <Component options={OPTIONS} selectedLobbyId={lobbyIdToJoin}/>
+        {:else if Component === GameModal}
+            <Component options={OPTIONS} selectedLobbyId={lobbyIdToJoin} players={playersForGame}/>
         {:else}
             <Component options={OPTIONS}/>
         {/if}

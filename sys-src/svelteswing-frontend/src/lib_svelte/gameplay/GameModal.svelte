@@ -4,20 +4,14 @@
     import Scoreboard from "../ui/Scoreboard.svelte"; 
     import { setContext } from "svelte";
 
-    let { selectedLobbyId } = $props();
+    let { selectedLobbyId, players: initialPlayers } = $props();
 
-    let players = $state([
-        { name: "Player 1", scores: { "Track 1": 0, "Track 2": 0, "Track 3": 0 }, total: 0 }, 
-        { name: "Player 2", scores: { "Track 1": 0, "Track 2": 0, "Track 3": 0 }, total: 0 },
-        { name: "Player 3", scores: { "Track 1": 0, "Track 2": 0, "Track 3": 0 }, total: 0 },
-        { name: "Player 4", scores: { "Track 1": 0, "Track 2": 0, "Track 3": 0 }, total: 0 }
-    ]);
+    let players = $state(initialPlayers.map(playerName => ({
+        name: playerName,
+        scores: { "Track 1": 0, "Track 2": 0, "Track 3": 0 },
+        total: 0
+    })));
     let tracks = $state(["Track 1", "Track 2", "Track 3"]); // Track 4, Track 5 ...
-
-    //import { getContext } from "svelte";
-    //import { onMount } from "svelte";
-
-    //const gameContext = getContext('gameContext'); 
 
     function calculateTotal(scores) {
         let total = 0;

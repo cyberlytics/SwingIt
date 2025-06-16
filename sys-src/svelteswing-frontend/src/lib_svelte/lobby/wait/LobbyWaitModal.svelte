@@ -21,12 +21,47 @@
 
     let isOwner = $state()
 
+    let players = $state([]); 
+
+    async function loadPlayers(lobby_id) {
+        try {
+            const data = await apiRequest(backendData.host + backendData.endpoints.playerNames, {
+                method: 'POST',
+                body: JSON.stringify({ lobby_id: lobby_id }), 
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${userData.token}`
+                }
+            });
+            players = data.playerNames;
+
+        } catch (e) {
+            error = 'Fehler beim Laden der Lobbies';
+            console.error(e);
+        }
+    }
+
     onMount(() => {
         // todo optionSetup
         // loadMapOptions()
 
         checkOwnership()
+        loadPlayers(selectedLobbyId);
     })
+
+    addTopicListener("userJoined", (data) => {
+        console.log("User joined:", [{data: data, lobbyId: data.lobbyId, selectedLobbyId: selectedLobbyId}]);
+        if (data.lobbyId === selectedLobbyId) {
+            loadPlayers(selectedLobbyId);
+        }
+    });
+
+    addTopicListener("userDisconnected", (data) => {
+        console.log("User dis:", [{data: data, lobbyId: data.lobbyId, selectedLobbyId: selectedLobbyId}]);
+        if (data.lobbyId === selectedLobbyId) {
+            loadPlayers(selectedLobbyId);
+        }
+    });
 
     async function checkOwnership() {
         try{
@@ -82,7 +117,7 @@
     
     // websocket connection for real-time updates
     addTopicListener(`start_${selectedLobbyId}`, () => {
-        options.startGame(selectedLobbyId);
+        options.startGame(selectedLobbyId, players);
     });
 
 </script>
@@ -97,7 +132,7 @@
                 </div>
                 {/if}
                 <div class="player-section">
-                    <LobbyPlayerSection selectedLobbyId={selectedLobbyId} />
+                    <LobbyPlayerSection players={players} />
                 </div>
             </div>
             <div class="chat-section">
