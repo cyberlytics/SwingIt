@@ -57,7 +57,7 @@
         options.home();
     }
 
-    async function handleStartGame() {
+    async function handleStartGame(selectedLobbyId) {
         
         // TODO call to backend
         if (isOwner) {
@@ -83,7 +83,7 @@
     socket.onmessage = (event) => {
         const data = JSON.parse(event.data);
         if(data.topic !== `start_${selectedLobbyId}`) return; // ignore other topics
-        options.startGame()    
+        options.startGame(selectedLobbyId)    
     };
 
 </script>
@@ -110,7 +110,7 @@
                 Disconnect
             </Button>
             {#if isOwner}
-            <Button variant="primary" size="large" width="large" handleClick={handleStartGame}>
+            <Button variant="primary" size="large" width="large" handleClick={handleStartGame(selectedLobbyId)}>
                 GO
             </Button>
             {/if}
