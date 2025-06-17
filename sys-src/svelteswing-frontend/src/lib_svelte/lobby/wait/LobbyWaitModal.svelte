@@ -24,10 +24,88 @@
         // todo optionSetup
         // loadMapOptions()
 
-        checkOwnership()
+        checkOwnershipCall()
     })
 
-    async function checkOwnership() {
+    // websocket connection for real-time updates
+    const socket = new WebSocket(backendData.websocket, [userData.token]);
+    socket.onmessage = (event) => {
+        const data = JSON.parse(event.data);
+        if(data.topic !== `start_${selectedLobbyId}`) return; // ignore other topics
+
+        // after all clients (lobby owner included) received the start signal
+        // the options are loaded from the server and the game starts on every client
+        getOptionsCall()
+        options.startGame(gameOptions)    
+    };
+
+    
+    function handleDisconnect(selectedLobbyId) {
+        apiRequest(backendData.host + backendData.endpoints.leaveLobby, {
+            method: 'DELETE',
+            body: JSON.stringify({ lobbyId: selectedLobbyId }), 
+            headers: {
+                "Authorization": `Bearer ${userData.token}`
+            }
+        });
+        options.home();
+    }
+    async function handleStartGame() {
+        // if the owner clicks the start button the options will be written to the database
+        if (isOwner) {
+            try{
+                await setOptionsCall()
+            }catch(e){
+                console.log(e)
+            }
+            // only if it was sucessfull the game can be started
+            try{
+                await startGameCall()
+            }catch(e){
+                console.log(e)
+            }
+        }
+    }
+    // only the owner can update the track options in the database on the server 
+    async function setOptionsCall(){
+        await apiRequest(backendData.host + backendData.endpoints.setOptions, {
+            method: 'POST',
+            body: JSON.stringify({
+                lobbyId: selectedLobbyId,
+                trackCount: gameOptions.mapCount
+            }),
+            headers: {
+                "Authorization": `Bearer ${userData.token}`
+            }
+        });
+    }
+    // all clients will call getOptions to update local options
+    async function getOptionsCall() {
+        const data = await apiRequest(backendData.host + backendData.endpoints.getOptions, {
+            method: 'POST',
+            body: JSON.stringify({
+                lobbyId: selectedLobbyId,
+            }),
+            headers: {
+                "Authorization": `Bearer ${userData.token}`
+            }
+        });
+        gameOptions.mapCount = data.trackCount
+    }
+    // all clients will receive start signal
+    async function startGameCall() {
+        await apiRequest(backendData.host + backendData.endpoints.startGame, {
+            method: 'POST',
+            body: JSON.stringify({
+                lobbyId: selectedLobbyId
+            }),
+            headers: {
+                "Authorization": `Bearer ${userData.token}`
+            }
+        });
+    }
+
+    async function checkOwnershipCall() {
         try{
             await apiRequest(backendData.host + backendData.endpoints.checkOwnership, {
                 method: 'POST',
@@ -44,47 +122,8 @@
         }
         
     }
-    
-    function handleDisconnect(selectedLobbyId) {
-        apiRequest(backendData.host + backendData.endpoints.leaveLobby, {
-            method: 'DELETE',
-            body: JSON.stringify({ lobbyId: selectedLobbyId }), 
-            headers: {
-                "Authorization": `Bearer ${userData.token}`
-            }
-        });
 
-        options.home();
-    }
 
-    async function handleStartGame() {
-        
-        // TODO call to backend
-        if (isOwner) {
-            try{
-                await apiRequest(backendData.host + backendData.endpoints.startGame, {
-                    method: 'POST',
-                    body: JSON.stringify({
-                        lobbyId: selectedLobbyId
-                    }),
-                    headers: {
-                        "Authorization": `Bearer ${userData.token}`
-                    }
-                });
-            } catch (e){
-                console.log(e)
-            }
-
-        }
-    }
-
-    // websocket connection for real-time updates
-    const socket = new WebSocket(backendData.websocket, [userData.token]);
-    socket.onmessage = (event) => {
-        const data = JSON.parse(event.data);
-        if(data.topic !== `start_${selectedLobbyId}`) return; // ignore other topics
-        options.startGame()    
-    };
 
 </script>
 

@@ -14,6 +14,8 @@ export { joinLobbyHandler } from './joinLobbyHandler.js';
 export { leaveLobbyHandler } from './leaveLobbyHandler.js';
 export { startGameHandler } from './startGameHandler.js'
 
+export { setGameOptions, getGameOptions } from './gameOptionsHandler.js'
+
 // chat management
 export { chatHistoryHandler } from './chatHistoryHandler.js';
 export { chatSendMessageHandler } from './chatSendMessageHandler.js';

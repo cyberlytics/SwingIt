@@ -63,6 +63,8 @@ app.get("/api/chat/history", handler.authHandler, handler.chatHistoryHandler);
 app.post("/api/chat/send", handler.authHandler, handler.chatSendMessageHandler); 
 app.post("/api/checkOwnership", handler.authHandler, handler.checkOwnership, (req, res) => {res.send(200)});
 app.post("/api/startGame", handler.authHandler, handler.checkOwnership, handler.startGameHandler);
+app.post("/api/setOptions", handler.authHandler, handler.checkOwnership, handler.setGameOptions);
+app.post("/api/getOptions", handler.authHandler, handler.getGameOptions);
 
 app.listen(
   PORT,

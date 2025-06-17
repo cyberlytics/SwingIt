@@ -13,7 +13,9 @@ export const BACKEND_DATA = {
     chatHistory: "/api/chat/history",
     chatSend: "/api/chat/send",
     checkOwnership: "/api/checkOwnership",
-    startGame: "/api/startGame"
+    startGame: "/api/startGame",
+    setOptions: "/api/setOptions",
+    getOptions: "/api/getOptions",
   },
   websocket: "ws://localhost:8888",
 }

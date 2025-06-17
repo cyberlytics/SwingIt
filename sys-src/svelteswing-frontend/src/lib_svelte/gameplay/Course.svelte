@@ -2,9 +2,14 @@
   import { setContext } from "svelte";
   import Ball from "./Ball.svelte";
   import GoalPopup from "./GoalPopup.svelte";
+  import { getContext } from "svelte";
 
   //active track
 	let track = $state(1);
+
+  //let { gameOptions } = $props()
+  let gameOptions = getContext("gameOptions")
+  console.log(gameOptions)
 
   let showPopup = $state(false);
   let popupMessage = $state("Goal Reached!");
@@ -62,12 +67,12 @@
     <div class="border" id="border-bottom"></div>
     <div class="border" id="border-left"></div>
 
-    {#if track === 1}
+    {#if track <= gameOptions.track_count}
 
       <Ball startX=100 startY=300/>
       <div class="goal" id="goal1"></div>
 
-    {:else if track === 2}
+    {:else if track <= gameOptions.track_count}
 
       <div class="obstacle" id="obstacle-2-1"></div>
       <div class="obstacle" id="obstacle-2-2"></div>
@@ -77,7 +82,7 @@
       <Ball startX=100 startY=300/>
       <div class="goal" id="goal2"></div>
 
-    {:else if track === 3}
+    {:else if track <= gameOptions.track_count}
       
       <div class="obstacle" id="obstacle-3-1"></div>
       <div class="obstacle" id="obstacle-3-2"></div>
@@ -89,7 +94,8 @@
 
       <Ball startX=100 startY=100/>
       <div class="goal" id="goal3"></div>
-
+    {:else}
+    <h1>The game is finished now!</h1>
     {/if}
 </div>
 
