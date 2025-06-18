@@ -7,7 +7,6 @@
   //active track
 	let track = $state(1);
 
-  //let { gameOptions } = $props()
   let gameOptions = getContext("gameOptions")
   console.log(gameOptions)
 
@@ -67,12 +66,12 @@
     <div class="border" id="border-bottom"></div>
     <div class="border" id="border-left"></div>
 
-    {#if track <= gameOptions.track_count}
+    {#if track === 1 && track <= Number(gameOptions.mapCount)}
 
       <Ball startX=100 startY=300/>
       <div class="goal" id="goal1"></div>
 
-    {:else if track <= gameOptions.track_count}
+    {:else if track === 2 && track <= Number(gameOptions.mapCount)}
 
       <div class="obstacle" id="obstacle-2-1"></div>
       <div class="obstacle" id="obstacle-2-2"></div>
@@ -82,7 +81,7 @@
       <Ball startX=100 startY=300/>
       <div class="goal" id="goal2"></div>
 
-    {:else if track <= gameOptions.track_count}
+    {:else if track === 3 && track <= Number(gameOptions.mapCount)}
       
       <div class="obstacle" id="obstacle-3-1"></div>
       <div class="obstacle" id="obstacle-3-2"></div>
@@ -95,6 +94,7 @@
       <Ball startX=100 startY=100/>
       <div class="goal" id="goal3"></div>
     {:else}
+    <!-- Show the winner here -->
     <h1>The game is finished now!</h1>
     {/if}
 </div>

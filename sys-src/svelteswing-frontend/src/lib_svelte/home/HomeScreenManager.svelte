@@ -9,11 +9,11 @@
 
     let { logout } = $props()
 
-    let gameOptions = $state({
+    let gameOptions = {
         // default config
         maxMapCount: 0,
         mapCount: 0
-    });
+    };
     setContext("gameOptions", gameOptions)
 
     // Default home widget
@@ -29,8 +29,8 @@
         options:        ()=>{currentWidgets=[LobbySearchModal]},
         startGame:      (newGameOptions)=>{
             // when the game starts update the default config with the new one
-            gameOptions.mapCount += Number(newGameOptions.mapCount)
-            gameOptions.maxMapCount += Number(newGameOptions.maxMapCount)
+            gameOptions.mapCount = newGameOptions.mapCount
+            gameOptions.maxMapCount = newGameOptions.maxMapCount
             currentWidgets=[GameModal]
         },
         logout:         ()=>{logout()}

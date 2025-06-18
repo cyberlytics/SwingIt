@@ -47,7 +47,7 @@ export async function setGameOptions(req, res) {
     return res.status(500).json({ error: error });
   }
 
-  return res.status(200).json({ message: "Message sent successfully." });
+  return res.status(200).json({ message: "Options saved" });
 }
 
 
@@ -94,7 +94,7 @@ export async function getGameOptions(req, res) {
         return res.status(500).json({ message: "Lobby not found", error: err });
     }
 
-    return res.status(200).json({results})
+    return res.status(200).json(results[0])
   });
   } catch(e) {
     console.log(e)

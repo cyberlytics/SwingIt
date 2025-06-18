@@ -21,22 +21,23 @@
     let isOwner = $state()
 
     onMount(() => {
-        // todo optionSetup
-        // loadMapOptions()
-
         checkOwnershipCall()
     })
 
     // websocket connection for real-time updates
     const socket = new WebSocket(backendData.websocket, [userData.token]);
-    socket.onmessage = (event) => {
+    socket.onmessage = async (event) => {
         const data = JSON.parse(event.data);
         if(data.topic !== `start_${selectedLobbyId}`) return; // ignore other topics
 
-        // after all clients (lobby owner included) received the start signal
-        // the options are loaded from the server and the game starts on every client
-        getOptionsCall()
-        options.startGame(gameOptions)    
+        try{
+            // after all clients (lobby owner included) received the start signal
+            // the options are loaded from the server and the game starts on every client
+            await getOptionsCall()
+            options.startGame(gameOptions)    
+        }catch(e){
+            console.log(e)
+        }
     };
 
     
@@ -90,7 +91,7 @@
                 "Authorization": `Bearer ${userData.token}`
             }
         });
-        gameOptions.mapCount = data.trackCount
+        gameOptions.mapCount = data.track_count
     }
     // all clients will receive start signal
     async function startGameCall() {
