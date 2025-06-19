@@ -7,8 +7,7 @@
 
     // -----------------------------------
     // BALL SETUP
-    let { startX, startY, playable, playerName, playerId } = $props()
-    // TODO add player name and id to props
+    let { startX, startY, playable, playerName, playerId, lobbyId } = $props()
 
     let ball
     let ballData = {
@@ -27,8 +26,6 @@
 
     let backendData = getContext("BACKEND_DATA")
     let userData = getContext("USER_DATA");
-
-    let lobbyId = 26; // TODO make dynamic
 
     // -----------------------------------
     // HELPER
@@ -113,11 +110,28 @@
     }
 
     function receiveBallMovement() {
-        console.log('Setting up ball movement listener...');
-        addTopicListener(`ballMoved_${lobbyId}`, (data) => {
+        console.log('Listening for ball movements on topic:', `ballMoved${lobbyId}`);
+        addTopicListener(`ballMoved${lobbyId}`, (data) => {
+
+            var check1 = data.userId === userData.id;
+            var check2 = data.userId === playerId;
+
+            console.log('check1:', check1);
+            console.log('check2:', check2);
+
+            console.log('Received data:', data);
+
+            // check if the data belongs to this ball
+            if( data.userId === userData.id ) return; // ignore own ball movements
+            if( data.userId !== playerId ) return; // ignore ball movements of other players
+
             console.log('Received ball movement:', data);
-            // todo update ball position based on received data
-            // todo check if we are in the played ball
+
+            // update ball data with received data
+            ballData.velocityX = data.velocityX;
+		    ballData.velocityY = data.velocityY;
+
+            move(); // start moving the ball with the new velocity
         });
     }
 
@@ -311,9 +325,7 @@
         height: {ballData.size}px;
         width: {ballData.size}px;">
         {#if !playable}
-        <!-- todo make variable-->
-        <!-- todo maybe display "YOU" on own ball -->
-        <div class="ball-nametag">NAME TAG</div>
+            <div class="ball-nametag">{playerName}</div>
         {/if}
 </div>
 
