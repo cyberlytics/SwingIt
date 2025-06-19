@@ -1,6 +1,5 @@
 <script>
-    let { players, tracks } = $props();
-    
+    let { players, tracks } = $props();    
 </script>
 
 <div class="scoreboard-container">

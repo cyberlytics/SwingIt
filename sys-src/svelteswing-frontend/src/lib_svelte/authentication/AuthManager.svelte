@@ -49,8 +49,9 @@
                     "password": userInput.password, 
                 })
             })
+            userData.id = data.id      
             userData.username = userInput.username
-            userData.token = data.token        
+            userData.token = data.token
             onSuccess()
         }
         catch(error) {

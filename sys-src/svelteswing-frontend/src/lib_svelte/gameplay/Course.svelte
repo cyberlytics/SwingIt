@@ -3,6 +3,12 @@
   import Ball from "./Ball.svelte";
   import GoalPopup from "./GoalPopup.svelte";
 
+  let { players } = $props();
+  let userData = getContext("USER_DATA");
+
+  console.log("user data", userData);
+  console.log("Course players:", players);
+
   //active track
 	let track = $state(1);
 
@@ -63,12 +69,22 @@
 
     {#if track === 1}
 
-    <Ball startX={100} startY={300} playable={true} />
-    <!-- TODO loop over other players-->
-    <!-- TODO add paramters playerName and playerId-->
-      <Ball startX={200} startY={200} playable={false} />
-      <Ball startX={300} startY={300} playable={false} />
-      <div class="goal" id="goal1"></div>
+    <!-- TODO loop all players and add a ball-->
+    {#each players as player (player.id)}
+      <Ball
+        startX=100
+        startY=300
+        playable={player.id === userData.id}
+        playerName={player.name}
+        playerId={player.id}
+        />
+    {/each}
+
+    
+    <!-- <Ball startX={100} startY={300} playable={true} />
+    <Ball startX={200} startY={200} playable={false} />
+    <Ball startX={300} startY={300} playable={false} /> -->
+    <div class="goal" id="goal1"></div>
 
     {:else if track === 2}
 

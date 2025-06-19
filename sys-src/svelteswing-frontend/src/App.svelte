@@ -7,6 +7,7 @@
 
 
   let userData = $state({
+    id: 0,
     username: "",
     token: ""
   })

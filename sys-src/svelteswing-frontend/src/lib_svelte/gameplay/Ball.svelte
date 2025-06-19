@@ -7,7 +7,7 @@
 
     // -----------------------------------
     // BALL SETUP
-    let { startX, startY, playable } = $props()
+    let { startX, startY, playable, playerName, playerId } = $props()
     // TODO add player name and id to props
 
     let ball
