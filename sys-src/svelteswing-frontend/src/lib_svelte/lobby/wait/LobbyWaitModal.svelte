@@ -14,6 +14,7 @@
         maxMapCount: 3,
         mapCount: 3
     })
+    let error = null
     let backendData = getContext("BACKEND_DATA")
     let userData = getContext("USER_DATA");
 
@@ -118,6 +119,7 @@
     // websocket connection for real-time updates
     addTopicListener(`start_${selectedLobbyId}`, () => {
         options.startGame(selectedLobbyId, players);
+        console.log(players)
     });
 
 </script>

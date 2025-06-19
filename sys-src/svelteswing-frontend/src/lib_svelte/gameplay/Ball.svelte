@@ -44,7 +44,20 @@
 		document.addEventListener("mouseup", onMouseUp);
         document.addEventListener("mousedown", onMouseDown);
 
-        receiveBallMovement(); // listen for ball movement updates
+
+        // siehe zuerst receiveBallMovement() fuer erklaerung
+
+        // temp fix for two player
+        // dadurch wird nur ein listener erzeught (immer der richtige, weil es nur 2 spieler sind)
+        if (playerId != userData.id){
+            receiveBallMovement(); // listen for ball movement updates
+        }
+        // bei 3 oder mehr spielern wird hier ja dann auch wider 2 mal ein listener erzeugt
+        // playerId/Name ist dann bei beiden wieder der von dem spieler mit der hoechsten ID (letzter initialisierte)
+
+
+        if (playerId != userData.id){
+        }
         return () => {
             document.removeEventListener("mouseup", onMouseUp);
             document.removeEventListener("mousedown", onMouseDown);
@@ -110,11 +123,41 @@
     }
 
     function receiveBallMovement() {
+
+
+        // jeder ball der erscheint fuehrt dies funktion onMount aus
+        // bei zwei spielern hier also 2 mal
+        // es werden also zwei listener gesetupt
+        // 
+        // bei setup passen alle daten 
+        console.log(`Setup Ball for Player: ${playerId}(${playerName}) Status: ${playable}`)
+
+
+
         console.log('Listening for ball movements on topic:', `ballMoved${lobbyId}`);
         addTopicListener(`ballMoved${lobbyId}`, (data) => {
 
+            // userData.id = "Deine ID"
+            // playerId= "Id vom besiter DIESES balls"
+            // data.userId = "Id der das signal verschickt hat"
+
+
+            console.log(`######################################`)
+            console.log(`DIESER Ball von Spieler ${playerId}(${playerName}) Status: ${playable} sollte sich nun bewegen`)
+            // Hier sieht man, dass die Zuordnung nicht immer stimmt.
+            // Ich weis genau warum, aber "playerId/playerName" sind immer die Daten von dem Spieler MIT DER HOECHSTEN ID
+            // also der Ball, der als letztes initialisiert wird
+
+
+            // siehe temp fix oben
+
+
             var check1 = data.userId === userData.id;
             var check2 = data.userId === playerId;
+
+            console.log(`Versender: ${data.userId} === ICH: ${userData.id}`)
+            console.log(`Versender: ${data.userId} === Besizer des Balls: ${playerId}(${playerName})`)
+
 
             console.log('check1:', check1);
             console.log('check2:', check2);
