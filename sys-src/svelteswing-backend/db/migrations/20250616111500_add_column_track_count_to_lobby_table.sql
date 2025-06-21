@@ -1,0 +1,2 @@
+ALTER TABLE lobby
+ADD COLUMN track_count INT DEFAULT 1 AFTER owner;
