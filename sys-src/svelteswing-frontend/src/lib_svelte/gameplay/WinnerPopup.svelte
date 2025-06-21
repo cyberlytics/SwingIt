@@ -74,29 +74,40 @@
 </script>
 
 <div class="container">
-  <div class="podium">
-    <div class="place second">
-      <div class="label">{second}</div>
+    <div class="podium-container">
+        <div class="podium">
+            <div class="place second">
+                <div class="label">{second}</div>
+            </div>
+            <div class="place first">
+                <div class="label">{first}</div>
+            </div>
+            <div class="place third">
+                <div class="label">{third}</div>
+            </div>
+        </div>
     </div>
-    <div class="place first">
-      <div class="label">{first}</div>
-    </div>
-    <div class="place third">
-      <div class="label">{third}</div>
-    </div>
-  </div>
-  <Button handleClick={handleReturnToLobby}>
-      BACK TO LOBBY
-  </Button>
+    <Button handleClick={handleReturnToLobby}>
+        BACK TO LOBBY
+    </Button>
 </div>
+
+
 
 
   <style>
     .container {
         display: flex;
+        flex-direction: column;
         align-items: center;
         justify-content: center;
-        height: 100vh;
+    }
+
+    .podium-container {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 80vh;
     }
 
     .podium {
