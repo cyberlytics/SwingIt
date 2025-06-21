@@ -65,8 +65,7 @@
 
     {#if track === 1}
 
-     <WinnerPopup options={options} players={players} lobbyId={lobbyId}/>
-    <!-- loop through all players and add their ball
+    <!-- loop through all players and add their ball-->
     {#each players as player (player.id)}
       <Ball
         startX=100
@@ -78,7 +77,6 @@
         players={players}
         />
     {/each}
--->
     <div class="goal" id="goal1"></div>
 
     {:else if track === 2 && track <= Number(gameOptions.mapCount)}
