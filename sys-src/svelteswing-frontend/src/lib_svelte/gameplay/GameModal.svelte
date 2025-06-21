@@ -39,7 +39,7 @@
 </script>
 
 <div class="game-modal">
-  <Course players={players} lobbyId={selectedLobbyId} />
+  <Course options={options} players={players} lobbyId={selectedLobbyId} />
   <div class="sidebar">
     <div class="scoreboard-container">
         <Scoreboard players={players} tracks={tracks}/>

@@ -1,9 +1,10 @@
 <script>
-  import { getContext, setContext } from "svelte";
+  import { getContext, onMount, setContext } from "svelte";
   import Ball from "./Ball.svelte";
   import GoalPopup from "./GoalPopup.svelte";
+    import WinnerPopup from "./WinnerPopup.svelte";
 
-  let { players, lobbyId } = $props();
+  let { options, players, lobbyId } = $props();
   let userData = getContext("USER_DATA");
 
   //active track
@@ -24,7 +25,6 @@
   
   setContext('gameContext', contextData);
 
-  
 
 	function setupTrack(newTrack) {
     track = newTrack;
@@ -65,7 +65,8 @@
 
     {#if track === 1}
 
-    <!-- loop through all players and add their ball-->
+     <WinnerPopup options={options} players={players} lobbyId={lobbyId}/>
+    <!-- loop through all players and add their ball
     {#each players as player (player.id)}
       <Ball
         startX=100
@@ -77,7 +78,7 @@
         players={players}
         />
     {/each}
-
+-->
     <div class="goal" id="goal1"></div>
 
     {:else if track === 2 && track <= Number(gameOptions.mapCount)}
@@ -104,7 +105,7 @@
       <div class="goal" id="goal3"></div>
     {:else}
     <!-- Show the winner here -->
-    <h1>The game is finished now!</h1>
+     <WinnerPopup options={options} players={players} lobbyId={lobbyId}/>
     {/if}
 </div>
 
