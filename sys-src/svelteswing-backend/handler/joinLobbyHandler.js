@@ -38,8 +38,32 @@ export async function joinLobbyHandler(req, res) {
   
   try {
     await query(insertQuery, insertParams);
-    return res.status(200).json({ message: "User added to lobby" });
   } catch (err) {
     return res.status(500).json({ message: "Cannot add user to lobby", error: err });
   }
+
+  // inform other users in the lobby
+
+  if (req.app && req.app.locals && req.app.locals.wss) {
+    const wss = req.app.locals.wss;
+    const payload = {
+      topic: "userJoined",
+      data: {
+        userId: userId,
+        lobbyId: lobbyId,
+      },
+    };
+
+    // send the payload to all connected clients in the lobby
+    wss.clients.forEach((client) => {
+      if (client.readyState === client.OPEN) {
+        client.send(JSON.stringify(payload));
+      }
+    });
+  } else {
+    console.error("WebSocket server not found in app locals.");
+    return res.status(500).json({ error: "WebSocket server not available." });
+  }
+
+  return res.status(200).json({ message: "User added to lobby" });
 }

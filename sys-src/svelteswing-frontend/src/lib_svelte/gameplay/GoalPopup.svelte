@@ -2,19 +2,14 @@
     import { fly } from 'svelte/transition'; 
 
     let {
-        message = "Hole In One", 
-        onDismiss = () => {}        
+        message = "Hole In One",     
     } = $props(); 
-
-    function dismissPopup() {
-        onDismiss(); 
-    }
 </script>
 
 <div class="goal-popup-overlay" transition:fly={{ y: -50, duration: 300 }}>
     <div class="goal-popup-content">
-        <h2>{message}</h2> <p>Awesome!</p>
-        <button onclick={dismissPopup}>OK / Next Track</button>
+        <h2>{message}</h2> 
+        <p>Waiting for Players...</p>
     </div>
 </div>
 
@@ -25,37 +20,37 @@
         left: 0;
         width: 100%;
         height: 100%;
-        
         display: flex;
-        justify-content: center;
+        justify-content: left;
         align-items: center;
         z-index: 1000;
     }
 
     .goal-popup-content {
         background-color: #fff;
-        padding: 30px;
+        padding: 10px;
         border-radius: 10px;
         box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
         text-align: center;
-        max-width: 400px;
-        width: 90%;
+        width: 420px;
         color: #333;
+        margin-top: 750px;
+        margin-left: 595px;
     }
 
     .goal-popup-content h2 {
-        color: #4CAF50;
+        color: #f3b079;
         margin-bottom: 15px;
         font-size: 2em;
     }
 
     .goal-popup-content p {
-        margin-bottom: 25px;
+        margin-bottom: 10px;
         font-size: 1.1em;
     }
 
     .goal-popup-content button {
-        background-color: #4CAF50;
+        background-color: #f3b079;
         color: white;
         border: none;
         padding: 12px 25px;
@@ -66,6 +61,6 @@
     }
 
     .goal-popup-content button:hover {
-        background-color: #45a049;
+        background-color: #f3b079;
     }
 </style>

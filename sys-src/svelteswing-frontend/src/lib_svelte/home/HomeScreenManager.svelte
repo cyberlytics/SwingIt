@@ -20,6 +20,7 @@
     let currentWidgets = $state([Menu])
 
     let lobbyIdToJoin = $state(null);
+    let playersForGame = $state([]);
 
     const OPTIONS = { 
         home:           ()=>{currentWidgets=[Menu]},
@@ -27,8 +28,12 @@
         createLobby:    ()=>{currentWidgets=[LobbyCreateModal]},
         joinLobby:      (id)=>{lobbyIdToJoin = id; currentWidgets=[LobbyWaitModal]},
         options:        ()=>{currentWidgets=[LobbySearchModal]},
-        startGame:      (newGameOptions)=>{
+        startGame:      (newGameOptions, id, players)=>{
             // when the game starts update the default config with the new one
+
+            lobbyIdToJoin = id;
+            playersForGame = players
+
             gameOptions.mapCount = newGameOptions.mapCount
             gameOptions.maxMapCount = newGameOptions.maxMapCount
             currentWidgets=[GameModal]
@@ -44,6 +49,8 @@
         {@const Component = widget}
         {#if Component === LobbyWaitModal}
             <Component options={OPTIONS} selectedLobbyId={lobbyIdToJoin}/>
+        {:else if Component === GameModal}
+            <Component options={OPTIONS} selectedLobbyId={lobbyIdToJoin} players={playersForGame}/>
         {:else}
             <Component options={OPTIONS}/>
         {/if}

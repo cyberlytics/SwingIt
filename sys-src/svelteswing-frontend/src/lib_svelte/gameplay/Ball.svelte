@@ -2,10 +2,12 @@
     import { onMount, getContext } from "svelte";
     import { OBSTACLES } from "./EnvironmentData";
     import { SURFACES } from "./EnvironmentData";
+    import { addTopicListener } from "../stores/websocket";
+    import { apiRequest } from "../services/requests";
 
     // -----------------------------------
     // BALL SETUP
-    let { startX, startY } = $props()
+    let { startX, startY, playable, playerName, playerId, lobbyId, players} = $props()
 
     let ball
     let ballData = {
@@ -21,6 +23,9 @@
 
     const showGoalPopup = getContext('showGoalPopup');
     const gameContext = getContext('gameContext');
+
+    let backendData = getContext("BACKEND_DATA")
+    let userData = getContext("USER_DATA");
 
     // -----------------------------------
     // HELPER
@@ -39,14 +44,39 @@
 		document.addEventListener("mouseup", onMouseUp);
         document.addEventListener("mousedown", onMouseDown);
 
+
+        // siehe zuerst receiveBallMovement() fuer erklaerung
+
+        // temp fix for two player
+        // dadurch wird nur ein listener erzeught (immer der richtige, weil es nur 2 spieler sind)
+        //if (playerId != userData.id){
+            // for(let i = 0; i < players.length; i++) {
+            //     if( players[i].id === userData.id) continue; // skip own player
+            //     receiveBallMovement(players[i].id);
+            // }
+            //receiveBallMovement(); // listen for ball movement updates
+        //}
+
+        if(!playable){
+            receiveBallMovement(playerId); // listen for ball movement updates
+        }
+
+        // bei 3 oder mehr spielern wird hier ja dann auch wider 2 mal ein listener erzeugt
+        // playerId/Name ist dann bei beiden wieder der von dem spieler mit der hoechsten ID (letzter initialisierte)
+
+
+        if (playerId != userData.id){
+        }
         return () => {
             document.removeEventListener("mouseup", onMouseUp);
             document.removeEventListener("mousedown", onMouseDown);
         }
+
     })
 
 	function onMouseDown(e) {
         if (!gameContext.isGameActive) return; // prevent interaction when game is not active
+        if (!playable) return; // prevent interaction when ball is not playable
 
         const rect = ball.getBoundingClientRect();
         const ballWasClicked = (
@@ -82,7 +112,80 @@
         gameContext.strokeCount += 1;
         hasClickedBall = false;
 		move();
+
+        // send ball movement to server
+        sendBallMovement();
 	}
+
+    // This function can be used to send the ball movement to the server
+    async function sendBallMovement() {
+        await apiRequest(backendData.host + backendData.endpoints.ballMoved, {
+            method: 'POST',
+            body: JSON.stringify({
+                velocityX: ballData.velocityX,
+                velocityY: ballData.velocityY,
+            }),
+            headers: {
+                "Authorization": `Bearer ${userData.token}`
+            }
+        });
+    }
+
+    function receiveBallMovement(playerIdOut) {
+
+
+        // jeder ball der erscheint fuehrt dies funktion onMount aus
+        // bei zwei spielern hier also 2 mal
+        // es werden also zwei listener gesetupt
+        // 
+        // bei setup passen alle daten 
+        console.log(`Setup Ball for Player: ${playerIdOut}(${playerName}) Status: ${playable}`)
+
+        const test = playable ? 'playable' : 'unplayable';
+
+        console.log('NUE Listening for ball movements on topic:', `ballMoved-${lobbyId}-${playerIdOut}`);
+        addTopicListener(`ballMoved-${lobbyId}-${playerIdOut}`, (data) => {
+
+            // userData.id = "Deine ID"
+            // playerId= "Id vom besiter DIESES balls"
+            // data.userId = "Id der das signal verschickt hat"
+
+
+            console.log(`######################################`)
+            console.log(`DIESER Ball von Spieler ${playerIdOut}(${playerName}) Status: ${playable} sollte sich nun bewegen`)
+            // Hier sieht man, dass die Zuordnung nicht immer stimmt.
+            // Ich weis genau warum, aber "playerId/playerName" sind immer die Daten von dem Spieler MIT DER HOECHSTEN ID
+            // also der Ball, der als letztes initialisiert wird
+
+
+            // siehe temp fix oben
+
+
+            var check1 = data.userId === userData.id;
+            var check2 = data.userId === playerIdOut;
+
+            console.log(`Versender: ${data.userId} === ICH: ${userData.id}`)
+            console.log(`Versender: ${data.userId} === Besizer des Balls: ${playerIdOut}(${playerName})`)
+
+
+            console.log('check1:', check1);
+            console.log('check2:', check2);
+
+            console.log('Received data:', data);
+
+            // check if the data belongs to this ball
+            if( data.userId === userData.id ) return; // ignore own ball movements
+            if( data.userId !== playerIdOut ) return; // ignore ball movements of other players
+
+            console.log('Received ball movement:', data);
+
+            // update ball data with received data
+            ballData.velocityX = data.velocityX;
+		    ballData.velocityY = data.velocityY;
+
+            move(); // start moving the ball with the new velocity
+        });
+    }
 
 	function move() {
         if (!gameContext.isGameActive && !isMovingToGoal) { 
@@ -144,8 +247,6 @@
 
         const collRect = getIntersectingElementWith(target.identifier);
         if (collRect != null) {
-            console.log(`On ${target.identifier}`)
-
             // this is the distance between sides that will be the smallest if the ball is colliding with the obstacle
             const b_collision = collRect.bottom - ballRect.top 
             const t_collision = ballRect.bottom - collRect.top
@@ -182,7 +283,6 @@
 
         const collRect = getIntersectingElementWith(target.identifier);
         if (collRect != null) {
-            console.log(`On ${target.identifier}: ${ballData.velocityX}`)
             ballData.velocityX *= Number(target.friction)
             ballData.velocityY *= Number(target.friction)
         }
@@ -271,19 +371,47 @@
 </script>
 
 <div bind:this={ball}
-     class="ball" 
+    class="ball {playable ? 'playable' : 'unplayable'}" 
      style="
         height: {ballData.size}px;
         width: {ballData.size}px;">
+        {#if !playable}
+            <div class="ball-nametag">{playerName}</div>
+        {/if}
 </div>
 
 <style>
 .ball {
-  background-color: #FFFFFF;
   border-radius: 50%;
   position: absolute;
-  z-index: 4!important;
-  pointer-events: none; /*necessary for chromium based browsers*/
+}
+
+.ball.playable {
+    cursor: pointer;
+    background-color: #FFFFFF;
+    z-index: 6!important;
+}
+
+.ball.playable:hover {
+    background-color: #F0F0F0;
+}
+
+.ball.unplayable {
+    cursor: not-allowed!important; /* Shows that ball ist not clickable */
+    pointer-events: none!important; /* Prevents interaction */
+    background-color: #858585;
+    z-index: 4!important;
+}
+
+.ball-nametag {
+    position: absolute;
+    left: 30px;
+    color: #000000;
+    font-size: 12px;
+    pointer-events: none;  /* Prevents mouse events on the nametag */
+    width: 200px;
+    text-align: left;
+    user-select: none; /* Prevents text selection */
 }
 
 </style>
