@@ -75,6 +75,7 @@
         playerName={player.name}
         playerId={player.id}
         lobbyId={lobbyId}
+        players={players}
         />
     {/each}
 

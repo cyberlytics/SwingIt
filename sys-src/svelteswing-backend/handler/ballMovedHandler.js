@@ -33,9 +33,9 @@ export async function ballMovedHandler(req, res) {
   // broadcast this message to connected WebSocket clients here
   if (req.app && req.app.locals && req.app.locals.wss) {
     const wss = req.app.locals.wss;
-
+    
     const payload = {
-      topic: `ballMoved${lobbyId}`,
+      topic: `ballMoved-${lobbyId}-${userId}`,
       data: {
         userId: userId,
         lobbyId: lobbyId,
