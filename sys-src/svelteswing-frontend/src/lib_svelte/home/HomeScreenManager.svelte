@@ -29,11 +29,10 @@
         joinLobby:      (id)=>{lobbyIdToJoin = id; currentWidgets=[LobbyWaitModal]},
         options:        ()=>{currentWidgets=[LobbySearchModal]},
         startGame:      (newGameOptions, id, players)=>{
-            // when the game starts update the default config with the new one
-
             lobbyIdToJoin = id;
             playersForGame = players
 
+            // when the game starts update the default options with the new one
             gameOptions.mapCount = newGameOptions.mapCount
             gameOptions.maxMapCount = newGameOptions.maxMapCount
             currentWidgets=[GameModal]

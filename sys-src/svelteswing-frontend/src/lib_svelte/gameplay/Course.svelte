@@ -10,7 +10,6 @@
 	let track = $state(1);
 
   let gameOptions = getContext("gameOptions")
-  console.log(gameOptions)
 
   let showPopup = $state(false);
   let popupMessage = $state("Goal Reached!");
@@ -52,8 +51,6 @@
     const nextTrack = (track < 3) ? track + 1 : 1;
     setupTrack(nextTrack);
   }
-
-  // TODO: WebSocket part
 
   setContext('showGoalPopup', displayGoalPopup);
 </script>

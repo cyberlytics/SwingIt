@@ -64,27 +64,20 @@
         }
     });
 
-    async function checkOwnership() {
-        checkOwnershipCall()
-    })
-
     // websocket connection for real-time updates
-    const socket = new WebSocket(backendData.websocket, [userData.token]);
-    socket.onmessage = async (event) => {
-        const data = JSON.parse(event.data);
-        if(data.topic !== `start_${selectedLobbyId}`) return; // ignore other topics
-
+    addTopicListener(`start_${selectedLobbyId}`, async () => {
         try{
-            // after all clients (lobby owner included) received the start signal
-            // the options are loaded from the server and the game starts on every client
             await getOptionsCall()
-            options.startGame(gameOptions)    
+            options.startGame(gameOptions ,selectedLobbyId, players);
         }catch(e){
             console.log(e)
         }
-    };
+    });
 
-    
+    async function checkOwnership() {
+        checkOwnershipCall()
+    }
+
     function handleDisconnect(selectedLobbyId) {
         apiRequest(backendData.host + backendData.endpoints.leaveLobby, {
             method: 'DELETE',
@@ -95,6 +88,8 @@
         });
         options.home();
     }
+
+
     async function handleStartGame() {
         // if the owner clicks the start button the options will be written to the database
         if (isOwner) {
@@ -167,46 +162,6 @@
         }
         
     }
-    
-    function handleDisconnect(selectedLobbyId) {
-        apiRequest(backendData.host + backendData.endpoints.leaveLobby, {
-            method: 'DELETE',
-            body: JSON.stringify({ lobbyId: selectedLobbyId }), 
-            headers: {
-                "Authorization": `Bearer ${userData.token}`
-            }
-        });
-
-        options.home();
-    }
-
-    async function handleStartGame(selectedLobbyId) {
-        
-        // TODO call to backend
-        if (isOwner) {
-            try{
-                await apiRequest(backendData.host + backendData.endpoints.startGame, {
-                    method: 'POST',
-                    body: JSON.stringify({
-                        lobbyId: selectedLobbyId
-                    }),
-                    headers: {
-                        "Authorization": `Bearer ${userData.token}`
-                    }
-                });
-            } catch (e){
-                console.log(e)
-            }
-
-        }
-    }
-
-    
-    // websocket connection for real-time updates
-    addTopicListener(`start_${selectedLobbyId}`, () => {
-        options.startGame(selectedLobbyId, players);
-        console.log(players)
-    });
 
 </script>
 
@@ -232,7 +187,7 @@
                 Disconnect
             </Button>
             {#if isOwner}
-            <Button variant="primary" size="large" width="large" handleClick={handleStartGame(selectedLobbyId)}>
+            <Button variant="primary" size="large" width="large" handleClick={handleStartGame}>
                 GO
             </Button>
             {/if}

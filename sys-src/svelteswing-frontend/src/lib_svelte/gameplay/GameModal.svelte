@@ -5,7 +5,7 @@
     import Scoreboard from "../ui/Scoreboard.svelte"; 
     import { setContext } from "svelte";
 
-    let { selectedLobbyId, players: initialPlayers } = $props();
+    let { options, selectedLobbyId, players: initialPlayers } = $props();
 
     let players = $state(initialPlayers.map(playerObject => ({
         id: playerObject.id,
