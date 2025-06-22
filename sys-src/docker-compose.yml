@@ -1,7 +1,23 @@
 services:
+  db:
+    image: mysql:8.0
+    container_name: database
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${LOCAL_DB_PASSWORD}
+      MYSQL_DATABASE: ${LOCAL_DB_NAME}
+      MYSQL_USER: ${LOCAL_DB_USER}
+      MYSQL_PASSWORD: ${LOCAL_DB_PASSWORD}
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - app-network
+
   backend:
-    #command: sh -c "npm run db:migrate && npm run dev" HOTFIX: run migrations manually
-    command: sh -c "npm run dev"
+    # wait-for-db script ensures that backend only connects to a fully initialized database
+    command: sh -c "./wait-for-db.sh db 3306 -- npm run db:migrate && npm run dev"
     build:
       context: ./svelteswing-backend
       dockerfile: Dockerfile
@@ -13,6 +29,10 @@ services:
       - /app/node_modules
     env_file:
       - .env
+    depends_on:
+      - db
+    networks:
+      - app-network
 
   frontend:
     build:
@@ -24,3 +44,11 @@ services:
       - ./svelteswing-frontend:/app
     env_file:
       - .env
+    networks:
+      - app-network
+
+volumes:
+  mysql_data:
+
+networks:
+  app-network:
