@@ -4,7 +4,7 @@
 </script>
 
 <div class="player-card">
-    <div class="player-name">{player}</div>
+    <div class="player-name">{player.name}</div>
 </div>
 
 <style>

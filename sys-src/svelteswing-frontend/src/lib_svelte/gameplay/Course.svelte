@@ -1,10 +1,16 @@
 <script>
-  import { setContext } from "svelte";
+  import { getContext, onMount, setContext } from "svelte";
   import Ball from "./Ball.svelte";
   import GoalPopup from "./GoalPopup.svelte";
+    import WinnerPopup from "./WinnerPopup.svelte";
+
+  let { options, players, lobbyId } = $props();
+  let userData = getContext("USER_DATA");
 
   //active track
 	let track = $state(1);
+
+  let gameOptions = getContext("gameOptions")
 
   let showPopup = $state(false);
   let popupMessage = $state("Goal Reached!");
@@ -12,15 +18,20 @@
   let contextData = $state({ // Create a state object to hold context values
         isGameActive: true,
         strokeCount: 0,
+        currentTrackId: 1
     });
+
+  const handleGoalReachedCallback = getContext('handleGoalReached');
   
   setContext('gameContext', contextData);
 
-	export function setupTrack(newTrack) {
+
+	function setupTrack(newTrack) {
     track = newTrack;
     showPopup = false; 
     contextData.isGameActive = true; // reset game state
     contextData.strokeCount = 0;
+    contextData.currentTrackId = newTrack;
 	}
 
   function displayGoalPopup(finalStrokeCount) {
@@ -31,28 +42,18 @@
         } else {
             popupMessage = `Goal reached! Strokes: ${finalStrokeCount}`; 
         }
+
+         handleGoalReachedCallback(contextData.currentTrackId, finalStrokeCount);
   }
 
-  export function dismissGoalPopup() {
-    showPopup = false;
-    if (track < 3) { 
-        setupTrack(track + 1);
-    } else {
-        setupTrack(1);
-    }
+  // Function to advance all players to the next track
+  function advanceToNextTrack() {
+    const nextTrack = (track < 3) ? track + 1 : 1;
+    setupTrack(nextTrack);
   }
 
   setContext('showGoalPopup', displayGoalPopup);
-
-  let strokeDisplay = $derived(() => `Stroke: ${contextData.strokeCount}`);
-
 </script>
-
-<!-- 
-<button on:click={() => setupTrack(1)}>Track 1</button>
-<button on:click={() => setupTrack(2)}>Track 2</button>
-<button on:click={() => setupTrack(3)}>Track 3</button>
--->
 
 <div id="course">
     <div class="grass"></div>
@@ -64,10 +65,21 @@
 
     {#if track === 1}
 
-      <Ball startX=100 startY=300/>
-      <div class="goal" id="goal1"></div>
+    <!-- loop through all players and add their ball-->
+    {#each players as player (player.id)}
+      <Ball
+        startX=100
+        startY=300
+        playable={player.id === userData.id}
+        playerName={player.name}
+        playerId={player.id}
+        lobbyId={lobbyId}
+        players={players}
+        />
+    {/each}
+    <div class="goal" id="goal1"></div>
 
-    {:else if track === 2}
+    {:else if track === 2 && track <= Number(gameOptions.mapCount)}
 
       <div class="obstacle" id="obstacle-2-1"></div>
       <div class="obstacle" id="obstacle-2-2"></div>
@@ -77,7 +89,7 @@
       <Ball startX=100 startY=300/>
       <div class="goal" id="goal2"></div>
 
-    {:else if track === 3}
+    {:else if track === 3 && track <= Number(gameOptions.mapCount)}
       
       <div class="obstacle" id="obstacle-3-1"></div>
       <div class="obstacle" id="obstacle-3-2"></div>
@@ -89,12 +101,14 @@
 
       <Ball startX=100 startY=100/>
       <div class="goal" id="goal3"></div>
-
+    {:else}
+    <!-- Show the winner here -->
+     <WinnerPopup options={options} players={players} lobbyId={lobbyId}/>
     {/if}
 </div>
 
 {#if showPopup}
-  <GoalPopup message={popupMessage} onDismiss={dismissGoalPopup} />
+  <GoalPopup message={popupMessage} />
 {/if}
 
 <!--<p>{strokeDisplay}</p>-->

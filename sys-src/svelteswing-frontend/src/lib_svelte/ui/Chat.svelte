@@ -2,6 +2,8 @@
     import { onMount } from 'svelte';
     import { getContext } from 'svelte';
     import { apiRequest } from '../services/requests';
+    import { addTopicListener } from '../stores/websocket';
+
 
     let backendData = getContext("BACKEND_DATA")
     let userData = getContext("USER_DATA")
@@ -54,18 +56,29 @@
     }
 
     // websocket connection for real-time updates
-    const socket = new WebSocket(backendData.websocket, [userData.token]);
-    socket.onmessage = (event) => {
-        const data = JSON.parse(event.data);
-        if(data.topic !== 'chatMessage') return; // ignore other topics
-        const message = data.data;
+    // const socket = new WebSocket(backendData.websocket, [userData.token]);
+    // socket.onmessage = (event) => {
+    //     const data = JSON.parse(event.data);
+    //     if(data.topic !== 'chatMessage') return; // ignore other topics
+    //     const message = data.data;
+    //     messages = [...messages, {
+    //         id: message.id,
+    //         user: message.username,
+    //         text: message.message,
+    //         timestamp: new Date(message.timestamp)
+    //     }];
+    // };
+    // 
+    
+    addTopicListener('chatMessage', (data) => {
+        const message = data;
         messages = [...messages, {
             id: message.id,
             user: message.username,
             text: message.message,
             timestamp: new Date(message.timestamp)
         }];
-    };
+    });
 
     function formatTimestamp(timestamp) {
         return timestamp.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' });

@@ -5,14 +5,22 @@
     import LobbyWaitModal from "../lobby/wait/LobbyWaitModal.svelte";
     import LobbyCreateModal from "../lobby/create/LobbyCreateModal.svelte";
     import GameModal from "../gameplay/GameModal.svelte";
-    import AuthManager from "../authentication/AuthManager.svelte";
+    import { setContext } from "svelte";
 
     let { logout } = $props()
+
+    let gameOptions = {
+        // default config
+        maxMapCount: 0,
+        mapCount: 0
+    };
+    setContext("gameOptions", gameOptions)
 
     // Default home widget
     let currentWidgets = $state([Menu])
 
     let lobbyIdToJoin = $state(null);
+    let playersForGame = $state([]);
 
     const OPTIONS = { 
         home:           ()=>{currentWidgets=[Menu]},
@@ -20,10 +28,17 @@
         createLobby:    ()=>{currentWidgets=[LobbyCreateModal]},
         joinLobby:      (id)=>{lobbyIdToJoin = id; currentWidgets=[LobbyWaitModal]},
         options:        ()=>{currentWidgets=[LobbySearchModal]},
-        startGame:      ()=>{currentWidgets=[GameModal]},
+        startGame:      (newGameOptions, id, players)=>{
+            lobbyIdToJoin = id;
+            playersForGame = players
+
+            // when the game starts update the default options with the new one
+            gameOptions.mapCount = newGameOptions.mapCount
+            gameOptions.maxMapCount = newGameOptions.maxMapCount
+            currentWidgets=[GameModal]
+        },
         logout:         ()=>{logout()}
     }
-
 </script>
 
 <div>
@@ -33,6 +48,8 @@
         {@const Component = widget}
         {#if Component === LobbyWaitModal}
             <Component options={OPTIONS} selectedLobbyId={lobbyIdToJoin}/>
+        {:else if Component === GameModal}
+            <Component options={OPTIONS} selectedLobbyId={lobbyIdToJoin} players={playersForGame}/>
         {:else}
             <Component options={OPTIONS}/>
         {/if}

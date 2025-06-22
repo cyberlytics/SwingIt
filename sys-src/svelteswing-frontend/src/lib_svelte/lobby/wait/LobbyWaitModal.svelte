@@ -6,6 +6,7 @@
     import { onMount } from "svelte";
     import { apiRequest } from "../../services/requests";
     import { getContext } from "svelte";
+    import { addTopicListener } from "../../stores/websocket";
     
     let gameOptions = $state({
         // default config
@@ -13,6 +14,7 @@
         maxMapCount: 3,
         mapCount: 3
     })
+    let error = null
     let backendData = getContext("BACKEND_DATA")
     let userData = getContext("USER_DATA");
 
@@ -20,14 +22,130 @@
 
     let isOwner = $state()
 
+    let players = $state([]); 
+
+    async function loadPlayers(lobby_id) {
+        try {
+            const data = await apiRequest(backendData.host + backendData.endpoints.playerNames, {
+                method: 'POST',
+                body: JSON.stringify({ lobby_id: lobby_id }), 
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${userData.token}`
+                }
+            });
+            players = data.players;
+
+        } catch (e) {
+            error = 'Fehler beim Laden der Lobbies';
+            console.error(e);
+        }
+    }
+
     onMount(() => {
         // todo optionSetup
         // loadMapOptions()
 
         checkOwnership()
+        loadPlayers(selectedLobbyId);
     })
 
+    addTopicListener("userJoined", (data) => {
+        console.log("User joined:", [{data: data, lobbyId: data.lobbyId, selectedLobbyId: selectedLobbyId}]);
+        if (data.lobbyId === selectedLobbyId) {
+            loadPlayers(selectedLobbyId);
+        }
+    });
+
+    addTopicListener("userDisconnected", (data) => {
+        console.log("User dis:", [{data: data, lobbyId: data.lobbyId, selectedLobbyId: selectedLobbyId}]);
+        if (data.lobbyId === selectedLobbyId) {
+            loadPlayers(selectedLobbyId);
+        }
+    });
+
+    // websocket connection for real-time updates
+    addTopicListener(`start_${selectedLobbyId}`, async () => {
+        try{
+            await getOptionsCall()
+            options.startGame(gameOptions ,selectedLobbyId, players);
+        }catch(e){
+            console.log(e)
+        }
+    });
+
     async function checkOwnership() {
+        checkOwnershipCall()
+    }
+
+    function handleDisconnect(selectedLobbyId) {
+        apiRequest(backendData.host + backendData.endpoints.leaveLobby, {
+            method: 'DELETE',
+            body: JSON.stringify({ lobbyId: selectedLobbyId }), 
+            headers: {
+                "Authorization": `Bearer ${userData.token}`
+            }
+        });
+        options.home();
+    }
+
+
+    async function handleStartGame() {
+        // if the owner clicks the start button the options will be written to the database
+        if (isOwner) {
+            try{
+                await setOptionsCall()
+            }catch(e){
+                console.log(e)
+            }
+            // only if it was sucessfull the game can be started
+            try{
+                await startGameCall()
+            }catch(e){
+                console.log(e)
+            }
+        }
+    }
+    // only the owner can update the track options in the database on the server 
+    async function setOptionsCall(){
+        await apiRequest(backendData.host + backendData.endpoints.setOptions, {
+            method: 'POST',
+            body: JSON.stringify({
+                lobbyId: selectedLobbyId,
+                trackCount: gameOptions.mapCount
+            }),
+            headers: {
+                "Authorization": `Bearer ${userData.token}`
+            }
+        });
+    }
+    // all clients will call getOptions to update local options
+    async function getOptionsCall() {
+        const data = await apiRequest(backendData.host + backendData.endpoints.getOptions, {
+            method: 'POST',
+            body: JSON.stringify({
+                lobbyId: selectedLobbyId,
+            }),
+            headers: {
+                "Authorization": `Bearer ${userData.token}`
+            }
+        });
+        gameOptions.mapCount = data.track_count
+    }
+    // all clients will receive start signal
+    async function startGameCall() {
+        await apiRequest(backendData.host + backendData.endpoints.startGame, {
+            method: 'POST',
+            body: JSON.stringify({
+                lobbyId: selectedLobbyId
+            }),
+            headers: {
+                "Authorization": `Bearer ${userData.token}`
+            }
+        });
+    }
+
+    async function checkOwnershipCall() {
         try{
             await apiRequest(backendData.host + backendData.endpoints.checkOwnership, {
                 method: 'POST',
@@ -44,47 +162,6 @@
         }
         
     }
-    
-    function handleDisconnect(selectedLobbyId) {
-        apiRequest(backendData.host + backendData.endpoints.leaveLobby, {
-            method: 'DELETE',
-            body: JSON.stringify({ lobbyId: selectedLobbyId }), 
-            headers: {
-                "Authorization": `Bearer ${userData.token}`
-            }
-        });
-
-        options.home();
-    }
-
-    async function handleStartGame() {
-        
-        // TODO call to backend
-        if (isOwner) {
-            try{
-                await apiRequest(backendData.host + backendData.endpoints.startGame, {
-                    method: 'POST',
-                    body: JSON.stringify({
-                        lobbyId: selectedLobbyId
-                    }),
-                    headers: {
-                        "Authorization": `Bearer ${userData.token}`
-                    }
-                });
-            } catch (e){
-                console.log(e)
-            }
-
-        }
-    }
-
-    // websocket connection for real-time updates
-    const socket = new WebSocket(backendData.websocket, [userData.token]);
-    socket.onmessage = (event) => {
-        const data = JSON.parse(event.data);
-        if(data.topic !== `start_${selectedLobbyId}`) return; // ignore other topics
-        options.startGame()    
-    };
 
 </script>
 
@@ -98,7 +175,7 @@
                 </div>
                 {/if}
                 <div class="player-section">
-                    <LobbyPlayerSection selectedLobbyId={selectedLobbyId} />
+                    <LobbyPlayerSection players={players} />
                 </div>
             </div>
             <div class="chat-section">

@@ -46,6 +46,11 @@ wss.on('connection', (ws, req) => {
     ws.close(4002, 'Invalid token');
     return;
   }
+
+  // do something when user is gone
+  ws.on('close', () => {
+    handler.userDisconnectHandler(req, wss);
+  });
 });
 
 // WebSocket server need to be accessible in handlers
@@ -63,6 +68,9 @@ app.get("/api/chat/history", handler.authHandler, handler.chatHistoryHandler);
 app.post("/api/chat/send", handler.authHandler, handler.chatSendMessageHandler); 
 app.post("/api/checkOwnership", handler.authHandler, handler.checkOwnership, (req, res) => {res.send(200)});
 app.post("/api/startGame", handler.authHandler, handler.checkOwnership, handler.startGameHandler);
+app.post("/api/ballMoved", handler.authHandler, handler.ballMovedHandler);
+app.post("/api/setOptions", handler.authHandler, handler.checkOwnership, handler.setGameOptions);
+app.post("/api/getOptions", handler.authHandler, handler.getGameOptions);
 
 app.listen(
   PORT,

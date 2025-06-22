@@ -24,6 +24,7 @@
         cursor: pointer;
         transition: background-color 0.2s;
         color: #333;
+        z-index: 2;
     }
 
     .size-small {

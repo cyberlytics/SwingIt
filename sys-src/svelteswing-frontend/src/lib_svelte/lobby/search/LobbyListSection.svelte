@@ -48,7 +48,6 @@
     function handleLobbySelection(lobbyId) {
         const newSelectedId = selectedLobbyId === lobbyId ? null : lobbyId;
         onSelectLobby(newSelectedId); 
-        console.log("Lobby selected/deselected (via prop):", newSelectedId);
     }
     onMount(() => {
         loadLobbies();

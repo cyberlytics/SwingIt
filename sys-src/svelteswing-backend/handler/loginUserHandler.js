@@ -42,7 +42,7 @@ export function loginUserHandler(req, res) {
           JWT_SECRET,
           { expiresIn: "1h" }
         );
-        return res.status(200).json({token});
+        return res.status(200).json({id: user.id, token: token});
     }
     else{
         return res.status(401).json({ error: "Invalid username or password." });
