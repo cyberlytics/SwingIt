@@ -18,7 +18,7 @@ export const BACKEND_DATA = {
     setOptions: "/api/setOptions",
     getOptions: "/api/getOptions",
   },
-  webSocket: "ws://localhost:8888",
+  webSocket: "/socket",
 }
 
 // API helper function
