@@ -15,7 +15,7 @@
     .goal-popup-content {
         position: absolute;
         left: 50%;
-        bottom: 10%;
+        bottom: 2rem;
         z-index: 1000;
         transform: translateX(-50%);
         background-color: #fff;
