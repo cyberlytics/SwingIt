@@ -345,7 +345,9 @@
             ballData.velocityX = 0;
             ballData.velocityY = 0;
             isMovingToGoal = false;
-            showGoalPopup(gameContext.strokeCount); // show goal popup with stroke count
+            if(playable){
+                showGoalPopup(gameContext.strokeCount); // show goal popup with stroke count
+            }
         }
     }
 
