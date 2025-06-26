@@ -51,7 +51,7 @@
   export function advanceToNextTrack() {
     // wait 3 seconds before advancing to the next track
     setTimeout(() => {
-      const nextTrack = (track < 3) ? track + 1 : 1;
+      const nextTrack = (track < 3) ? track + 1 : 0; // Reset to 0 to indicate the end of the game
       setupTrack(nextTrack);
     }, 3000);
   }
