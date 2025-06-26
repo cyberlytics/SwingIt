@@ -21,6 +21,8 @@
         currentTrackId: 1
     });
 
+  export function getCurrentTrackId() { return contextData.currentTrackId };
+
   const handleGoalReachedCallback = getContext('handleGoalReached');
   
   setContext('gameContext', contextData);
@@ -46,11 +48,15 @@
   }
 
   // Function to advance all players to the next track
-  function advanceToNextTrack() {
-    const nextTrack = (track < 3) ? track + 1 : 1;
-    setupTrack(nextTrack);
+  export function advanceToNextTrack() {
+    // wait 3 seconds before advancing to the next track
+    setTimeout(() => {
+      const nextTrack = (track < 3) ? track + 1 : 1;
+      setupTrack(nextTrack);
+    }, 3000);
   }
-
+  
+  setContext('advanceToNextTrack', advanceToNextTrack);
   setContext('showGoalPopup', displayGoalPopup);
 </script>
 
@@ -75,6 +81,7 @@
         lobbyId={lobbyId}
         />
     {/each}
+
     <div class="goal" id="goal1"></div>
 
     {:else if track === 2 && track <= Number(gameOptions.mapCount)}
@@ -84,7 +91,18 @@
       <div class="jumper" id="obstacle-2-3"></div>
       <div class="obstacle" id="obstacle-2-4"></div>
     
-      <Ball startX=100 startY=300/>
+    <!-- loop through all players and add their ball-->
+    {#each players as player (player.id)}
+      <Ball
+        startX=100
+        startY=300
+        playable={player.id === userData.id}
+        playerName={player.name}
+        playerId={player.id}
+        lobbyId={lobbyId}
+        />
+    {/each}
+
       <div class="goal" id="goal2"></div>
 
     {:else if track === 3 && track <= Number(gameOptions.mapCount)}
@@ -96,8 +114,18 @@
       <div class="booster" id="water-3-1"></div>
       <div class="water" id="water-3-2"></div>
       <div class="water" id="water-3-3"></div>
-
-      <Ball startX=100 startY=100/>
+          
+      <!-- loop through all players and add their ball-->
+    {#each players as player (player.id)}
+      <Ball
+        startX=100
+        startY=100
+        playable={player.id === userData.id}
+        playerName={player.name}
+        playerId={player.id}
+        lobbyId={lobbyId}
+        />
+    {/each}
       <div class="goal" id="goal3"></div>
     {:else}
     <!-- Show the winner here -->

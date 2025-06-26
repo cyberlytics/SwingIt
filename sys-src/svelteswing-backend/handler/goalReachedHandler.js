@@ -1,6 +1,7 @@
 
 import { connection } from "../db/db.js";
 import util from "util";
+import { gameStatsHandler } from "./gameStatsHandler.js";
 
 export async function goalReachedHandler(req, res) {
   
@@ -45,37 +46,11 @@ export async function goalReachedHandler(req, res) {
   let insertParams = [userId, lobbyId, trackId, strokeCount];
   await query(insertQuery, insertParams);
 
-  // get the current game state for the whole lobby
-  let currentQuery = `
-    SELECT user_id, username, track_id, stroke_count, finished
-    FROM game
-    LEFT JOIN user on user.id = game.user_id
-    WHERE lobby_id = ?
-  `;
-  let currentParams = [lobbyId];
-  const currentResult = await query(currentQuery, currentParams);
-
-  if (!currentResult || currentResult.length === 0) {
-    return res.status(404).json({ error: "No game data found for this lobby." });
-  }
-
-  // broadcast the current game state to all clients in the lobby
-  if (req.app && req.app.locals && req.app.locals.wss) {
-    const wss = req.app.locals.wss;
-    
-    const payload = {
-      topic: `gameStats-${lobbyId}`,
-      data: {
-        allData: currentResult
-      }
-    };
-
-    wss.clients.forEach(client => {
-      if (client.readyState === client.OPEN) {
-        client.send(JSON.stringify(payload));
-      }
-    });
-  }
+  // Call the gameStatsHandler to update the game state, but don't send a response to the client
+  gameStatsHandler(req, { 
+    status: () => ({ json: () => {} }), 
+    json: () => {} 
+  });
 
   return res.status(200).json({ message: "Stats sent successfully." });
 }

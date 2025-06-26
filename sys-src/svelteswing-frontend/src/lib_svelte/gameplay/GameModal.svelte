@@ -21,6 +21,8 @@
     })));
     let tracks = $state(["Track 1", "Track 2", "Track 3"]); // Track 4, Track 5 ...
 
+    let courseRef;
+
     function calculateTotal(scores) {
         let total = 0;
         for (const track in scores) {
@@ -59,7 +61,6 @@
 
     setContext('handleGoalReached', handleGoalReached);
 
-
     // Listen for updates from the backend
     // this updated the scoreboard
     addTopicListener(`gameStats-${selectedLobbyId}`, (data) => {
@@ -74,17 +75,17 @@
         });
 
         // check if all players have finished the current track
-        let allFinished = players.every(player => player.finished[`Track ${data[0].trackId}`]);
-        if (allFinished) {
-            // TODO handle the end of the track
-            alert("All players have finished the track!");
+        const currentTrackId = courseRef.getCurrentTrackId();
+        let allFinished = players.every(player => player.finished[`Track ${currentTrackId}`]);
+        if (allFinished) { 
+            courseRef.advanceToNextTrack(); 
         }
     });
     
 </script>
 
 <div class="game-modal">
-  <Course options={options} players={players} lobbyId={selectedLobbyId} />
+  <Course options={options} players={players} lobbyId={selectedLobbyId} bind:this={courseRef} />
   <div class="sidebar">
     <div class="scoreboard-container">
         <Scoreboard players={players} tracks={tracks}/>
