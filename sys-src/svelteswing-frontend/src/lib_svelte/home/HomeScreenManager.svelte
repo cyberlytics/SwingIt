@@ -16,28 +16,105 @@
     };
     setContext("gameOptions", gameOptions)
 
-    // Default home widget
-    let currentWidgets = $state([Menu])
-
-    let lobbyIdToJoin = $state(null);
-    let playersForGame = $state([]);
-
-    const OPTIONS = { 
-        home:           ()=>{currentWidgets=[Menu]},
-        searchLobby:    ()=>{currentWidgets=[LobbySearchModal]},
-        createLobby:    ()=>{currentWidgets=[LobbyCreateModal]},
-        joinLobby:      (id)=>{lobbyIdToJoin = id; currentWidgets=[LobbyWaitModal]},
-        startGame:      (newGameOptions, id, players)=>{
-            lobbyIdToJoin = id;
-            playersForGame = players
-
-            // when the game starts update the default options with the new one
-            gameOptions.mapCount = newGameOptions.mapCount
-            gameOptions.maxMapCount = newGameOptions.maxMapCount
-            currentWidgets=[GameModal]
-        },
-        logout:         ()=>{logout()}
+    const WIDGET_MAP = {
+        "Menu": Menu,
+        "LobbySearchModal": LobbySearchModal,
+        "LobbyCreateModal": LobbyCreateModal,
+        "LobbyWaitModal": LobbyWaitModal,
+        "GameModal": GameModal
     }
+
+    function getComponentName(component) {
+        for (const name in WIDGET_MAP) {
+            if (WIDGET_MAP[name] === component) {
+                return name;
+            }
+        }
+        return null;
+    }
+
+    const storeWidgetName = sessionStorage.getItem("currentWidget");
+    const storedLobbyId = sessionStorage.getItem("lobbyIdToJoin");
+    const storedPlayers = sessionStorage.getItem("playerForGame");
+
+    let intitialWidgets = [Menu];
+    let initialLobbyId = null;
+    let initialPlayers = [];
+
+    if (storeWidgetName && WIDGET_MAP[storeWidgetName]) {
+        intitialWidgets = [WIDGET_MAP[storeWidgetName]];
+    }
+
+    if (storedLobbyId) {
+        initialLobbyId = storedLobbyId;
+    }
+
+    if (storedPlayers) {
+        try {
+            initialPlayers = JSON.parse(storedPlayers);
+        } catch (e) {
+            console.error("Fehler beim Parsen der Spielerdaten aus sessionStorage:", e);
+            initialPlayers = [];
+        }
+    }
+
+    let currentWidgets = $state(intitialWidgets)
+    let lobbyIdToJoin = $state(initialLobbyId);
+    let playersForGame = $state(initialPlayers);
+
+    const OPTIONS = {
+        home: () => {
+            currentWidgets = [Menu];
+            sessionStorage.setItem("currentWidget", "Menu");
+            sessionStorage.removeItem("lobbyIdToJoin");
+            sessionStorage.removeItem("playerForGame");
+        },
+        searchLobby: () => {
+            currentWidgets = [LobbySearchModal];
+            sessionStorage.setItem("currentWidget", "LobbySearchModal");
+            sessionStorage.removeItem("lobbyIdToJoin");
+            sessionStorage.removeItem("playersForGame");
+        },
+        createLobby: () => {
+            currentWidgets = [LobbyCreateModal];
+            sessionStorage.setItem("currentWidget", "LobbyCreateModal");
+            sessionStorage.removeItem("lobbyIdToJoin");
+            sessionStorage.removeItem("playersForGame");
+        },
+        joinLobby: (id) => {
+            lobbyIdToJoin = id;
+            currentWidgets = [LobbyWaitModal];
+            sessionStorage.setItem("currentWidget", "LobbyWaitModal");
+            sessionStorage.setItem("lobbyIdToJoin", id);
+            sessionStorage.removeItem("playersForGame");
+        },
+        startGame: (newGameOptions, id, players) => {
+            lobbyIdToJoin = id;
+            playersForGame = players;
+
+            gameOptions.mapCount = newGameOptions.mapCount;
+            gameOptions.maxMapCount = newGameOptions.maxMapCount;
+            currentWidgets = [GameModal];
+            sessionStorage.setItem("currentWidget", "GameModal");
+            sessionStorage.setItem("lobbyIdToJoin", id);
+            sessionStorage.setItem("playersForGame", JSON.stringify(players));
+        },
+        logout: () => {
+            logout();
+            sessionStorage.removeItem("currentWidget");
+            sessionStorage.removeItem("lobbyIdToJoin");
+            sessionStorage.removeItem("playersForGame");
+        }
+    }
+
+    $effect(() => {
+        if (currentWidgets.length > 0) {
+            const currentComponentName = getComponentName(currentWidgets[0]);
+            if (currentComponentName) {
+                sessionStorage.setItem("currentWidget", currentComponentName);
+            }
+        }
+    });
 </script>
 
 <div>
@@ -54,4 +131,3 @@
         {/if}
     {/each}
 </div>
-
