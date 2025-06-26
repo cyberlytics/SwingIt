@@ -6,27 +6,18 @@
     } = $props(); 
 </script>
 
-<div class="goal-popup-overlay" transition:fly={{ y: -50, duration: 300 }}>
-    <div class="goal-popup-content">
-        <h2>{message}</h2> 
-        <p>Waiting for Players...</p>
-    </div>
+<div class="goal-popup-content" transition:fly={{ y: -50, duration: 300 }}>
+    <h2>{message}</h2> 
+    <p>Waiting for Players...</p>
 </div>
 
 <style>
-    .goal-popup-overlay {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        display: flex;
-        justify-content: left;
-        align-items: center;
-        z-index: 1000;
-    }
-
     .goal-popup-content {
+        position: absolute;
+        left: 50%;
+        bottom: 10%;
+        z-index: 1000;
+        transform: translateX(-50%);
         background-color: #fff;
         padding: 10px;
         border-radius: 10px;
@@ -34,8 +25,6 @@
         text-align: center;
         width: 420px;
         color: #333;
-        margin-top: 750px;
-        margin-left: 595px;
     }
 
     .goal-popup-content h2 {
