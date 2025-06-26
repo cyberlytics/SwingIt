@@ -27,7 +27,7 @@
 <main>
 
   {#if isAuthenticated == false}
-    <h1>Svelte Swing</h1>
+    <h1>SwingIt!</h1>
     <div class="auth">
       <AuthManager onSuccess={handleAuthSuccess} userData={userData}/>
     </div>
