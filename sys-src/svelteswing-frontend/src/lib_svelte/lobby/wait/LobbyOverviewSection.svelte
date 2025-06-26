@@ -12,12 +12,15 @@
 <div>
     <div class="overview-content-wrapper">
         <div class="overview-map-section">
-            <h3>Map</h3>
+            <h3>Settings</h3>
             <div class="map-container">
                 <div class="map-image">
                     <h3>
-	                    {gameOptions.mapCount}
+                        Number of Maps
                     </h3>
+                    <p>
+                        {gameOptions.mapCount}
+                    </p>
                     <div class="slidecontainer">
                         <input type="range" min="1" max="{gameOptions.maxMapCount}" bind:value="{gameOptions.mapCount}">
                     </div>
