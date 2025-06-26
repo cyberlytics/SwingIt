@@ -384,6 +384,7 @@
 .ball {
   border-radius: 50%;
   position: absolute;
+  pointer-events: none; /*necessary for chromium based browsers*/
 }
 
 .ball.playable {
