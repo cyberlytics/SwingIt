@@ -10,7 +10,6 @@
 <div class="side-menu">
     <button onclick="{() => options.searchLobby()}">Browse Lobbies</button>
     <button onclick="{() => options.createLobby()}">Create Lobby</button>
-    <button onclick="{() => options.options()}">Options</button>
     <button onclick="{() => options.logout()}">Logout</button>
 </div>
 

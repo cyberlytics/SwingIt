@@ -27,7 +27,6 @@
         searchLobby:    ()=>{currentWidgets=[LobbySearchModal]},
         createLobby:    ()=>{currentWidgets=[LobbyCreateModal]},
         joinLobby:      (id)=>{lobbyIdToJoin = id; currentWidgets=[LobbyWaitModal]},
-        options:        ()=>{currentWidgets=[LobbySearchModal]},
         startGame:      (newGameOptions, id, players)=>{
             lobbyIdToJoin = id;
             playersForGame = players
