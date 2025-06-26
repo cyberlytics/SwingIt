@@ -59,21 +59,26 @@
 
     setContext('handleGoalReached', handleGoalReached);
 
-    // Function to update player scores
-    function updatePlayerScores(playerId, trackName, score) {
-        let updatedPlayers = players.map(player => {
-            if (player.id === playerId) {
-                player.scores[trackName] = score;
-                player.total = calculateTotal(player.scores);
-            }
-            return player;
-        });
-        players = updatedPlayers;
-    }
 
     // Listen for updates from the backend
+    // this updated the scoreboard
     addTopicListener(`gameStats-${selectedLobbyId}`, (data) => {
-        console.log("Received game stats update:", data);
+        // data is an array with one object per player and track
+        data.forEach(playerData => {
+            let playerIndex = players.findIndex(player => player.id === playerData.userId);
+            if (playerIndex !== -1) {
+                players[playerIndex].scores[`Track ${playerData.trackId}`] = playerData.strokeCount;
+                players[playerIndex].finished[`Track ${playerData.trackId}`] = playerData.finished === 1;
+                players[playerIndex].total = calculateTotal(players[playerIndex].scores);
+            }
+        });
+
+        // check if all players have finished the current track
+        let allFinished = players.every(player => player.finished[`Track ${data[0].trackId}`]);
+        if (allFinished) {
+            // TODO handle the end of the track
+            alert("All players have finished the track!");
+        }
     });
     
 </script>

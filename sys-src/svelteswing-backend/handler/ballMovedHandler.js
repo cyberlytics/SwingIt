@@ -1,6 +1,7 @@
 
 import { connection } from "../db/db.js";
 import util from "util";
+import { gameStatsHandler } from "./gameStatsHandler.js";
 
 export async function ballMovedHandler(req, res) {
   
@@ -70,6 +71,12 @@ export async function ballMovedHandler(req, res) {
       }
     });
   }
+
+  // Call the gameStatsHandler to update the game state, but don't send a response to the client
+  gameStatsHandler(req, { 
+    status: () => ({ json: () => {} }), 
+    json: () => {} 
+  });
 
   return res.status(200).json({ message: "Message sent successfully." });
 }

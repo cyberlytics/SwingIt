@@ -5,19 +5,9 @@ import util from "util";
 export async function gameStatsHandler(req, res) {
   
   const userId = req.user.id;
-  const strokeCount = req.body?.strokeCount;
-  const trackId = req.body?.trackId;
 
   if (!userId) {
     return res.status(400).json({ error: "Authenticated user ID is required." });
-  }
-
-  if (trackId === undefined) {
-    return res.status(400).json({ error: "Track id is required." });
-  }
-
-  if (strokeCount === undefined) {
-    return res.status(400).json({ error: "Stroke count is required." });
   }
 
   // get lobby of the user
@@ -33,17 +23,6 @@ export async function gameStatsHandler(req, res) {
   const findResults = await query(findQuery, findParams);
 
   const lobbyId = findResults[0]?.lobby_id;
-
-  // insert or update the stroke count and mark the goal as reached
-  let insertQuery = `
-    INSERT INTO game (user_id, lobby_id, track_id, stroke_count, finished)
-    VALUES (?, ?, ?, ?, 1)
-    ON DUPLICATE KEY UPDATE
-      stroke_count = VALUES(stroke_count),
-      finished = 1
-  `;
-  let insertParams = [userId, lobbyId, strokeCount];
-  await query(insertQuery, insertParams);
 
   // get the current game state for the whole lobby
   let currentQuery = `
@@ -65,9 +44,13 @@ export async function gameStatsHandler(req, res) {
     
     const payload = {
       topic: `gameStats-${lobbyId}`,
-      data: {
-        allData: currentResult
-      }
+      data: currentResult.map(item => ({
+        userId: item.user_id,
+        username: item.username,
+        trackId: item.track_id,
+        strokeCount: item.stroke_count,
+        finished: item.finished
+      }))
     };
 
     wss.clients.forEach(client => {
