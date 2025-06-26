@@ -2,20 +2,29 @@
   import AuthManager from './lib_svelte/authentication/AuthManager.svelte';
   import HomeScreenManager from './lib_svelte/home/HomeScreenManager.svelte';
   import { BACKEND_DATA } from './lib_svelte/services/requests';
-  import { setContext } from 'svelte';
+  import { onMount, setContext } from 'svelte';
   import { getWebSocketManager } from './lib_svelte/stores/websocket';
 
+  const initialToken = sessionStorage.getItem("token");
+  const initialUsername = sessionStorage.getItem("username");
+  const initialId = Number(sessionStorage.getItem("id"));
 
   let userData = $state({
-    id: 0,
-    username: "",
-    token: ""
+    id: initialId,
+    username: initialUsername,
+    token: initialToken
   })
+
+  let isAuthenticated = $state(!!(initialToken && initialUsername && initialId));
+
+  onMount(() => {
+    if (isAuthenticated) {
+      getWebSocketManager(BACKEND_DATA, userData);
+    }
+  });
 
   setContext("BACKEND_DATA", BACKEND_DATA)
   setContext("USER_DATA", userData)
-
-  let isAuthenticated = $state(false)
 
   function handleAuthSuccess() {
     isAuthenticated = true;
@@ -27,12 +36,20 @@
 <main>
 
   {#if isAuthenticated == false}
-    <h1>Svelte Swing</h1>
+    <h1>SwingIt!</h1>
     <div class="auth">
       <AuthManager onSuccess={handleAuthSuccess} userData={userData}/>
     </div>
   {:else}
-    <HomeScreenManager logout={() => {isAuthenticated = false}}/>
+    <HomeScreenManager logout={() => {
+        isAuthenticated = false;
+        sessionStorage.removeItem("token");
+        sessionStorage.removeItem("username");
+        sessionStorage.removeItem("id");
+        userData.token = "";
+        userData.username = "";
+        userData.id = 0;
+    }} />
   {/if}
 
 
