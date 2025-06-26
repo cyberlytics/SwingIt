@@ -52,6 +52,11 @@
             userData.id = data.id      
             userData.username = userInput.username
             userData.token = data.token
+
+            // save token in session storage
+            sessionStorage.setItem("token", data.token);
+            sessionStorage.setItem("username", userInput.username);
+            sessionStorage.setItem("id", data.id);
             onSuccess()
         }
         catch(error) {
