@@ -51,14 +51,12 @@
     })
 
     addTopicListener("userJoined", (data) => {
-        console.log("User joined:", [{data: data, lobbyId: data.lobbyId, selectedLobbyId: selectedLobbyId}]);
         if (data.lobbyId === selectedLobbyId) {
             loadPlayers(selectedLobbyId);
         }
     });
 
     addTopicListener("userDisconnected", (data) => {
-        console.log("User dis:", [{data: data, lobbyId: data.lobbyId, selectedLobbyId: selectedLobbyId}]);
         if (data.lobbyId === selectedLobbyId) {
             loadPlayers(selectedLobbyId);
         }

@@ -5,6 +5,7 @@
     import Scoreboard from "../ui/Scoreboard.svelte"; 
     import { setContext } from "svelte";
     import { apiRequest } from "../services/requests";
+  import { addTopicListener } from "../stores/websocket";
 
     let backendData = getContext("BACKEND_DATA")
     let userData = getContext("USER_DATA");
@@ -39,16 +40,16 @@
 
         players = updatedPlayers;
 
-        sendGoalReached(strokeCount);
+        sendGoalReached(trackId, strokeCount);
     }
 
-        // This function can be used to send the ball movement to the server
-    async function sendGoalReached(strokeCount) {
-        await apiRequest(backendData.host + backendData.goalReached, {
+    // mark track as finished for the player
+    async function sendGoalReached(trackId, strokeCount) {
+        await apiRequest(backendData.host + backendData.endpoints.goalReached, {
             method: 'POST',
             body: JSON.stringify({
-                strokeCount: strokeCount,
-                isGameActive: false
+                trackId: trackId,
+                strokeCount: strokeCount
             }),
             headers: {
                 "Authorization": `Bearer ${userData.token}`
@@ -57,6 +58,24 @@
     }
 
     setContext('handleGoalReached', handleGoalReached);
+
+    // Function to update player scores
+    function updatePlayerScores(playerId, trackName, score) {
+        let updatedPlayers = players.map(player => {
+            if (player.id === playerId) {
+                player.scores[trackName] = score;
+                player.total = calculateTotal(player.scores);
+            }
+            return player;
+        });
+        players = updatedPlayers;
+    }
+
+    // Listen for updates from the backend
+    addTopicListener(`gameStats-${selectedLobbyId}`, (data) => {
+        console.log("Received game stats update:", data);
+    });
+    
 </script>
 
 <div class="game-modal">

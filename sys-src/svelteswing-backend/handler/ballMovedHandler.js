@@ -7,6 +7,8 @@ export async function ballMovedHandler(req, res) {
   const userId = req.user.id;
   const velocityX = req.body?.velocityX;
   const velocityY = req.body?.velocityY;
+  const trackId = req.body?.trackId;
+  const strokeCount = req.body?.strokeCount;
 
   if (!userId) {
     return res.status(400).json({ error: "Authenticated user ID is required." });
@@ -14,6 +16,14 @@ export async function ballMovedHandler(req, res) {
   
   if (velocityX === undefined || velocityY === undefined) {
     return res.status(400).json({ error: "Velocity data is required." });
+  }
+
+  if (trackId === undefined) {
+    return res.status(400).json({ error: "Track id is required." });
+  }
+
+  if (strokeCount === undefined) {
+    return res.status(400).json({ error: "Stroke count is required." });
   }
 
   // get lobby of the user
@@ -29,6 +39,16 @@ export async function ballMovedHandler(req, res) {
   const findResults = await query(findQuery, findParams);
 
   const lobbyId = findResults[0]?.lobby_id;
+
+  // insert or update the stroke count
+  let insertQuery = `
+    INSERT INTO game (user_id, lobby_id, track_id, stroke_count)
+    VALUES (?, ?, ?, ?)
+    ON DUPLICATE KEY UPDATE
+      stroke_count = VALUES(stroke_count)
+  `;
+  let insertParams = [userId, lobbyId, trackId, strokeCount];
+  await query(insertQuery, insertParams);
 
   // broadcast this message to connected WebSocket clients here
   if (req.app && req.app.locals && req.app.locals.wss) {

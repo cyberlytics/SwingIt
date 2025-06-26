@@ -107,8 +107,8 @@
             body: JSON.stringify({
                 velocityX: ballData.velocityX,
                 velocityY: ballData.velocityY,
-                strokeCount: gameContext.strokeCount,
-                isGameActive: gameContext.isGameActive
+                trackId: gameContext.currentTrackId,
+                strokeCount: gameContext.strokeCount
             }),
             headers: {
                 "Authorization": `Bearer ${userData.token}`
