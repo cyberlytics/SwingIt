@@ -3,7 +3,7 @@
     import LobbyOverviewSection from "./LobbyOverviewSection.svelte";
     import Chat from "../../ui/Chat.svelte";
     import Button from "../../ui/Button.svelte";
-    import { onMount } from "svelte";
+    import { onMount, onDestroy } from "svelte";
     import { apiRequest } from "../../services/requests";
     import { getContext } from "svelte";
     import { addTopicListener } from "../../stores/websocket";
@@ -42,13 +42,24 @@
         }
     }
 
+    function beforeUnloadHandler(event) {
+        event.preventDefault();
+        return "";
+    }
+
     onMount(() => {
         // todo optionSetup
         // loadMapOptions()
 
         checkOwnership()
         loadPlayers(selectedLobbyId);
+
+        window.addEventListener("beforeunload", beforeUnloadHandler);
     })
+
+    onDestroy(() => {
+        window.removeEventListener("beforeunload", beforeUnloadHandler);
+    });
 
     addTopicListener("userJoined", (data) => {
         console.log("User joined:", [{data: data, lobbyId: data.lobbyId, selectedLobbyId: selectedLobbyId}]);

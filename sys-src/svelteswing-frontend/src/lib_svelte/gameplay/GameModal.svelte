@@ -1,5 +1,5 @@
 <script>
-    import { getContext } from "svelte";
+    import { getContext, onMount, onDestroy } from "svelte";
     import Chat from "../ui/Chat.svelte";
     import Course from "./Course.svelte";
     import Scoreboard from "../ui/Scoreboard.svelte"; 
@@ -36,6 +36,19 @@
     }
 
     setContext('handleGoalReached', handleGoalReached);
+
+    function beforeUnloadHandler(event) {
+        event.preventDefault();
+        return "";
+    }
+
+    onMount(() => {
+        window.addEventListener("beforeunload", beforeUnloadHandler);
+    });
+
+    onDestroy(() => {
+        window.removeEventListener("beforeunload", beforeUnloadHandler);
+    });
 </script>
 
 <div class="game-modal">
