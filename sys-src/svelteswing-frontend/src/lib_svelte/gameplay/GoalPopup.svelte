@@ -37,19 +37,4 @@
         margin-bottom: 10px;
         font-size: 1.1em;
     }
-
-    .goal-popup-content button {
-        background-color: #f3b079;
-        color: white;
-        border: none;
-        padding: 12px 25px;
-        border-radius: 5px;
-        cursor: pointer;
-        font-size: 1.1em;
-        transition: background-color 0.3s ease;
-    }
-
-    .goal-popup-content button:hover {
-        background-color: #f3b079;
-    }
 </style>
