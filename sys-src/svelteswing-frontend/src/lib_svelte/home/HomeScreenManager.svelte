@@ -38,23 +38,29 @@
     const storedPlayers = sessionStorage.getItem("playerForGame");
 
     let intitialWidgets = [Menu];
-    let initialLobbyId = null;
-    let initialPlayers = [];
 
-    if (storeWidgetName && WIDGET_MAP[storeWidgetName]) {
+    if (storeWidgetName === "GameModal" || storeWidgetName === "LobbyWaitModal") {
+        intitialWidgets = [LobbySearchModal];
+        sessionStorage.removeItem("currentWidget"); 
+        sessionStorage.removeItem("lobbyIdToJoin");
+        sessionStorage.removeItem("playerForGame");
+    } else if (storeWidgetName && WIDGET_MAP[storeWidgetName]) {
         intitialWidgets = [WIDGET_MAP[storeWidgetName]];
     }
 
-    if (storedLobbyId) {
-        initialLobbyId = storedLobbyId;
-    }
+    let initialLobbyId = null;
+    let initialPlayers = [];
 
-    if (storedPlayers) {
-        try {
-            initialPlayers = JSON.parse(storedPlayers);
-        } catch (e) {
-            console.error("Fehler beim Parsen der Spielerdaten aus sessionStorage:", e);
-            initialPlayers = [];
+    if (storeWidgetName !== "GameModal" && storeWidgetName !== "LobbyWaitModal") {
+        if (storedLobbyId) {
+            initialLobbyId = storedLobbyId;
+        }
+        if (storedPlayers) {
+            try {
+                initialPlayers = JSON.parse(storedPlayers);
+            } catch (e) {
+                initialPlayers = [];
+            }
         }
     }
 
