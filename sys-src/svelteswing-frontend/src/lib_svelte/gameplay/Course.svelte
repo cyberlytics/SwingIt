@@ -2,7 +2,7 @@
   import { getContext, onMount, setContext } from "svelte";
   import Ball from "./Ball.svelte";
   import GoalPopup from "./GoalPopup.svelte";
-    import WinnerPopup from "./WinnerPopup.svelte";
+  import WinnerPopup from "./WinnerPopup.svelte";
 
   let { options, players, lobbyId } = $props();
   let userData = getContext("USER_DATA");
@@ -24,7 +24,6 @@
   const handleGoalReachedCallback = getContext('handleGoalReached');
   
   setContext('gameContext', contextData);
-
 
 	function setupTrack(newTrack) {
     track = newTrack;
@@ -74,7 +73,6 @@
         playerName={player.name}
         playerId={player.id}
         lobbyId={lobbyId}
-        players={players}
         />
     {/each}
     <div class="goal" id="goal1"></div>

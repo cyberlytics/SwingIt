@@ -15,6 +15,7 @@ export const BACKEND_DATA = {
     checkOwnership: "/api/checkOwnership",
     startGame: "/api/startGame",
     ballMoved: "/api/ballMoved",
+    goalReached: "/api/goalReached",
     setOptions: "/api/setOptions",
     getOptions: "/api/getOptions",
   },

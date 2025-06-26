@@ -7,7 +7,7 @@
 
     // -----------------------------------
     // BALL SETUP
-    let { startX, startY, playable, playerName, playerId, lobbyId, players} = $props()
+    let { startX, startY, playable, playerName, playerId, lobbyId} = $props()
 
     let ball
     let ballData = {
@@ -44,26 +44,9 @@
 		document.addEventListener("mouseup", onMouseUp);
         document.addEventListener("mousedown", onMouseDown);
 
-
-        // siehe zuerst receiveBallMovement() fuer erklaerung
-
-        // temp fix for two player
-        // dadurch wird nur ein listener erzeught (immer der richtige, weil es nur 2 spieler sind)
-        //if (playerId != userData.id){
-            // for(let i = 0; i < players.length; i++) {
-            //     if( players[i].id === userData.id) continue; // skip own player
-            //     receiveBallMovement(players[i].id);
-            // }
-            //receiveBallMovement(); // listen for ball movement updates
-        //}
-
         if(!playable){
             receiveBallMovement(playerId); // listen for ball movement updates
         }
-
-        // bei 3 oder mehr spielern wird hier ja dann auch wider 2 mal ein listener erzeugt
-        // playerId/Name ist dann bei beiden wieder der von dem spieler mit der hoechsten ID (letzter initialisierte)
-
 
         if (playerId != userData.id){
         }
@@ -124,6 +107,8 @@
             body: JSON.stringify({
                 velocityX: ballData.velocityX,
                 velocityY: ballData.velocityY,
+                strokeCount: gameContext.strokeCount,
+                isGameActive: gameContext.isGameActive
             }),
             headers: {
                 "Authorization": `Bearer ${userData.token}`
@@ -132,52 +117,11 @@
     }
 
     function receiveBallMovement(playerIdOut) {
-
-
-        // jeder ball der erscheint fuehrt dies funktion onMount aus
-        // bei zwei spielern hier also 2 mal
-        // es werden also zwei listener gesetupt
-        // 
-        // bei setup passen alle daten 
-        console.log(`Setup Ball for Player: ${playerIdOut}(${playerName}) Status: ${playable}`)
-
-        const test = playable ? 'playable' : 'unplayable';
-
-        console.log('NUE Listening for ball movements on topic:', `ballMoved-${lobbyId}-${playerIdOut}`);
         addTopicListener(`ballMoved-${lobbyId}-${playerIdOut}`, (data) => {
-
-            // userData.id = "Deine ID"
-            // playerId= "Id vom besiter DIESES balls"
-            // data.userId = "Id der das signal verschickt hat"
-
-
-            console.log(`######################################`)
-            console.log(`DIESER Ball von Spieler ${playerIdOut}(${playerName}) Status: ${playable} sollte sich nun bewegen`)
-            // Hier sieht man, dass die Zuordnung nicht immer stimmt.
-            // Ich weis genau warum, aber "playerId/playerName" sind immer die Daten von dem Spieler MIT DER HOECHSTEN ID
-            // also der Ball, der als letztes initialisiert wird
-
-
-            // siehe temp fix oben
-
-
-            var check1 = data.userId === userData.id;
-            var check2 = data.userId === playerIdOut;
-
-            console.log(`Versender: ${data.userId} === ICH: ${userData.id}`)
-            console.log(`Versender: ${data.userId} === Besizer des Balls: ${playerIdOut}(${playerName})`)
-
-
-            console.log('check1:', check1);
-            console.log('check2:', check2);
-
-            console.log('Received data:', data);
 
             // check if the data belongs to this ball
             if( data.userId === userData.id ) return; // ignore own ball movements
             if( data.userId !== playerIdOut ) return; // ignore ball movements of other players
-
-            console.log('Received ball movement:', data);
 
             // update ball data with received data
             ballData.velocityX = data.velocityX;
@@ -244,7 +188,6 @@
         // collistion with objects
         const ballRect = ballData.obj.getBoundingClientRect()
 
-
         const collRect = getIntersectingElementWith(target.identifier);
         if (collRect != null) {
             // this is the distance between sides that will be the smallest if the ball is colliding with the obstacle
@@ -252,7 +195,6 @@
             const t_collision = ballRect.bottom - collRect.top
             const l_collision = ballRect.right - collRect.left 
             const r_collision = collRect.right - ballRect.left 
-
 
             if (t_collision < b_collision && t_collision < l_collision && t_collision < r_collision ) {                           
                 //top collision

@@ -4,6 +4,10 @@
     import Course from "./Course.svelte";
     import Scoreboard from "../ui/Scoreboard.svelte"; 
     import { setContext } from "svelte";
+    import { apiRequest } from "../services/requests";
+
+    let backendData = getContext("BACKEND_DATA")
+    let userData = getContext("USER_DATA");
 
     let { options, selectedLobbyId, players: initialPlayers } = $props();
 
@@ -11,6 +15,7 @@
         id: playerObject.id,
         name: playerObject.name,
         scores: { "Track 1": 0, "Track 2": 0, "Track 3": 0 },
+        finished: { "Track 1": false, "Track 2": false, "Track 3": false },
         total: 0
     })));
     let tracks = $state(["Track 1", "Track 2", "Track 3"]); // Track 4, Track 5 ...
@@ -33,6 +38,22 @@
         updatedPlayers[0].total = calculateTotal(updatedPlayers[0].scores);
 
         players = updatedPlayers;
+
+        sendGoalReached(strokeCount);
+    }
+
+        // This function can be used to send the ball movement to the server
+    async function sendGoalReached(strokeCount) {
+        await apiRequest(backendData.host + backendData.goalReached, {
+            method: 'POST',
+            body: JSON.stringify({
+                strokeCount: strokeCount,
+                isGameActive: false
+            }),
+            headers: {
+                "Authorization": `Bearer ${userData.token}`
+            }
+        });
     }
 
     setContext('handleGoalReached', handleGoalReached);
