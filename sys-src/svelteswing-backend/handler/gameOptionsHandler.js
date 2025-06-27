@@ -6,7 +6,7 @@ const query = util.promisify(connection.query).bind(connection);
 
 export async function setGameOptions(req, res) {
   
-  const userId = req.user.id;
+  const userId = req.user?.id;
   const lobbyId = req.body?.lobbyId;
   const trackCount = req.body?.trackCount;
 
@@ -18,6 +18,9 @@ export async function setGameOptions(req, res) {
     return res.status(400).json({ error: "Lobby ID is required." });
   }
 
+  if (!trackCount) {
+    return res.status(400).json({ error: "Lobby Count is required." });
+  }
 
   // first check if the user is part of the lobby
   let checkQuery = `
@@ -53,7 +56,7 @@ export async function setGameOptions(req, res) {
 
 export async function getGameOptions(req, res) {
   
-  const userId = req.user.id;
+  const userId = req.user?.id;
   const lobbyId = req.body?.lobbyId;
 
   if (!userId) {
