@@ -4,7 +4,7 @@ import util from "util";
 
 export async function gameStatsHandler(req, res) {
   
-  const userId = req.user.id;
+  const userId = req.user?.id;
 
   if (!userId) {
     return res.status(400).json({ error: "Authenticated user ID is required." });
