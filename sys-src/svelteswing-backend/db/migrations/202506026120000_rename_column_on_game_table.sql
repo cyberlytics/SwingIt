@@ -1,0 +1,1 @@
+ALTER TABLE game RENAME COLUMN score TO stroke_count;

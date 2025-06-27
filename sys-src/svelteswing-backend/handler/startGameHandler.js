@@ -17,7 +17,6 @@ export async function startGameHandler(req, res) {
     return res.status(400).json({ error: "Lobby ID is required." });
   }
 
-
   // first check if the user is part of the lobby
   let checkQuery = `
     SELECT COUNT(*) as count
@@ -31,6 +30,16 @@ export async function startGameHandler(req, res) {
   if (checkResults[0].count === 0) {
     return res.status(403).json({ error: "User is not part of the lobby." });
   }
+
+  // reset the game state for the users in the lobby
+  let resetQuery = `
+    DELETE
+    FROM game
+    WHERE lobby_id = ?
+  `;
+  let resetParams = [lobbyId];
+
+  const resetResults = await query(resetQuery, resetParams);
 
   // broadcast this message to connected WebSocket clients here
   if (req.app && req.app.locals && req.app.locals.wss) {
