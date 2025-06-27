@@ -5,7 +5,7 @@ import { gameStatsHandler } from "./gameStatsHandler.js";
 
 export async function goalReachedHandler(req, res) {
   
-  const userId = req.user.id;
+  const userId = req.user?.id;
   const trackId = req.body?.trackId;
   const strokeCount = req.body?.strokeCount;
 
