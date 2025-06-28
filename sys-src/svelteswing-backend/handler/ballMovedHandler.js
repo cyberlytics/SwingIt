@@ -5,7 +5,7 @@ import { gameStatsHandler } from "./gameStatsHandler.js";
 
 export async function ballMovedHandler(req, res) {
   
-  const userId = req.user.id;
+  const userId = req.user?.id;
   const velocityX = req.body?.velocityX;
   const velocityY = req.body?.velocityY;
   const trackId = req.body?.trackId;
