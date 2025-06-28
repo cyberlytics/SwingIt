@@ -1,14 +1,7 @@
 <script>
     import { onMount } from "svelte";
     import Button from "../ui/Button.svelte";
-/*
-    let players = $state(initialPlayers.map(playerObject => ({
-        id: playerObject.id,
-        name: playerObject.name,
-        scores: { "Track 1": 0, "Track 2": 0, "Track 3": 0 },
-        total: 0
-    })));
-    */
+
     let { options, players, lobbyId } = $props() 
 
     let first = $state([])
@@ -92,23 +85,20 @@
         BACK TO LOBBY
     </Button>
 </div>
-
-
-
-
   <style>
     .container {
+        height: 100%;
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
+        gap: 20px;
     }
 
     .podium-container {
         display: flex;
         align-items: center;
         justify-content: center;
-        height: 80vh;
     }
 
     .podium {
