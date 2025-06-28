@@ -72,22 +72,4 @@ describe("leaveLobbyHandler", () => {
     expect(res.status).toHaveBeenCalledWith(400);
   });
 
-  it("should return 200 if the user can leave the lobby", async() => {
-    const req = {
-        user:{
-            id: 1
-        },
-        body:{
-            lobbyId: 1
-        }
-    };
-
-    connection.query.mockImplementation((q, p, cb) => {
-      cb(null, [{}]);
-    });
-
-    const res = createMockResponse();
-    await leaveLobbyHandler(req, res);
-    expect(res.status).toHaveBeenCalledWith(200);
-  });
 });

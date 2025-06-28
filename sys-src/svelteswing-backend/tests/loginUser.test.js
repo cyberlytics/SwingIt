@@ -97,7 +97,7 @@ describe("loginUserHandler", () => {
     const res = createMockResponse();
     loginUserHandler(req, res);
     expect(res.status).toHaveBeenCalledWith(401);
-    expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ error: "Invalid username or password." }));
+    expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ message: "Invalid username or password." }));
   });
 
   it("should return 200 if a user can be logged in", () => {

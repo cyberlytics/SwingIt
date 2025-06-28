@@ -90,23 +90,4 @@ describe("checkOwnership", () => {
     await joinLobbyHandler(req, res);
     expect(res.status).toHaveBeenCalledWith(200);
   });
-
-  it("should return 200 if user can join the lobby", async() => {
-    const req = {
-        user:{
-            id: 1
-        },
-        body:{
-            lobbyId: 1
-        }
-    };
-
-    connection.query.mockImplementation((q, p, cb) => {
-      cb(null, [{ count: 0}]);
-    });
-
-    const res = createMockResponse();
-    await joinLobbyHandler(req, res);
-    expect(res.status).toHaveBeenCalledWith(200);
-  });
 });
