@@ -1,8 +1,43 @@
-import { render, screen } from '@testing-library/svelte';
+import { render, screen, waitFor } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
-import { expect, test, vi } from 'vitest';
+import { expect, test, vi, beforeEach } from 'vitest';
+import { apiRequest } from '../src/lib_svelte/services/requests';
 
 import AuthManager from '../src/lib_svelte/authentication/AuthManager.svelte';
+
+// Mock apiRequest
+vi.mock('../src/lib_svelte/services/requests', () => ({
+  apiRequest: vi.fn(() =>
+    new Promise(resolve =>
+      setTimeout(() => {
+        resolve({
+          id: 'test-id',
+          token: 'test-token',
+          message: 'Success'
+        });
+      }, 10)
+    )
+  )
+}));
+
+// Mock BACKEND_DATA and USER_DATA
+vi.mock('svelte', async (original) => {
+  const mod = await original();
+  return {
+    ...mod,
+    getContext: vi.fn((key) => {
+      if (key === "BACKEND_DATA") {
+        return {
+          host: 'http://localhost',
+          endpoints: { login: '/api/login', registration: '/api/register' },
+        };
+      }
+      if (key === "USER_DATA") {
+        return { id: 'test-user', name: 'Test User' };
+      }
+    }),
+  };
+});
 
 // Mock the global fetch function
 const mockFetch = vi.fn(() =>
@@ -16,16 +51,14 @@ global.fetch = mockFetch;
 // Mock console.log
 global.console = { ...global.console, log: vi.fn() };
 
+beforeEach(() => {
+  apiRequest.mockClear();
+  mockFetch.mockClear();
+});
+
 test('renders login form initially', () => {
   mockFetch.mockClear(); 
-  render(AuthManager, {
-    props: {
-      backendData: {
-        host: 'http://localhost',
-        endpoints: { login: '/api/login', registration: '/api/register' },
-      },
-    },
-  });
+  render(AuthManager);
 
   expect(screen.getByLabelText('Username')).toBeInTheDocument();
   expect(screen.getByLabelText('Password')).toBeInTheDocument();
@@ -35,14 +68,7 @@ test('renders login form initially', () => {
 
 test('switches to registration form when "Sign up" button is clicked', async () => {
   mockFetch.mockClear(); 
-  render(AuthManager, {
-    props: {
-      backendData: {
-        host: 'http://localhost',
-        endpoints: { login: '/api/login', registration: '/api/register' },
-      },
-    },
-  });
+  render(AuthManager);
 
   const signUpSwitchButton = screen.getByRole('button', { name: 'Sign up' });
   await userEvent.click(signUpSwitchButton);
@@ -54,14 +80,7 @@ test('switches to registration form when "Sign up" button is clicked', async () 
 
 test('submit button is disabled initially and enabled when fields are valid (login)', async () => {
   mockFetch.mockClear(); 
-  render(AuthManager, {
-    props: {
-      backendData: {
-        host: 'http://localhost',
-        endpoints: { login: '/api/login', registration: '/api/register' },
-      },
-    },
-  });
+  render(AuthManager);
 
   const signInButton = screen.getByRole('button', { name: 'Sign in' });
   const usernameInput = screen.getByLabelText('Username');
@@ -77,21 +96,21 @@ test('submit button is disabled initially and enabled when fields are valid (log
   // Enter password
   await userEvent.type(passwordInput, 'testpassword');
 
-  const enabledSignInButton = await screen.findByRole('button', { name: 'Sign in', enabled: true });
+  const enabledSignInButton = await screen.findByRole('button', { name: 'Sign in'});
 
   // Now the button should be enabled
   expect(enabledSignInButton).toBeEnabled();
 });
 
-test.skip('calls loginUser function with correct data on sign in', async () => {
+test('calls loginUser function with correct data on sign in', async () => {
   mockFetch.mockClear();
-  render(AuthManager, {
+  const mockOnSuccess = vi.fn();
+
+ render(AuthManager, {
     props: {
-      backendData: {
-        host: 'http://localhost',
-        endpoints: { login: '/api/login', registration: '/api/register' },
-      },
-    },
+      userData: { id: 'test-user', name: 'Test User' },
+      onSuccess: mockOnSuccess // Pass the mock function as a prop
+    }
   });
 
   const usernameInput = screen.getByLabelText('Username');
@@ -101,39 +120,36 @@ test.skip('calls loginUser function with correct data on sign in', async () => {
   await userEvent.type(passwordInput, 'testpassword');
 
   // Wait for the button to be enabled initially (due to allFieldsValid)
-  const signInButton = await screen.findByRole('button', { name: 'Sign in', enabled: true });
+  const signInButton = await screen.findByRole('button', { name: 'Sign in'});
   expect(signInButton).toBeEnabled();
 
   // Click the button, which sets `promise`
   await userEvent.click(signInButton);
 
-  expect(signInButton).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'Sign in' })).toBeDisabled();
 
- expect(mockFetch).toHaveBeenCalledTimes(1);
-
-  expect(mockFetch).toHaveBeenCalledWith(
+  expect(apiRequest).toHaveBeenCalledTimes(1);
+  expect(apiRequest).toHaveBeenCalledWith(
     'http://localhost/api/login',
     expect.objectContaining({
       method: 'POST',
-      headers: { 'Content-Type': 'Application/json' },
       body: JSON.stringify({ username: 'testuser', password: 'testpassword' }),
     })
   );
 
-  const reEnabledSignInButton = await screen.findByRole('button', { name: 'Sign in', enabled: true });
-  expect(reEnabledSignInButton).toBeEnabled(); // Ensure it's re-enabled after the promise resolves
+  await waitFor(() => {
+    expect(screen.getByRole('button', { name: 'Sign in' })).toBeEnabled();
+    expect(mockOnSuccess).toHaveBeenCalledTimes(1); // Optionally, assert that the callback was called
+  });
 });
 
-test.skip('calls registerUser function with correct data on sign up', async () => {
+test('calls registerUser function with correct data on sign up', async () => {
   mockFetch.mockClear();
   render(AuthManager, {
-    props: {
-      backendData: {
-        host: 'http://localhost',
-        endpoints: { login: '/api/login', registration: '/api/register' },
-      },
-    },
-  });
+  props: {
+    userData: { id: 'test-user', name: 'Test User' }
+  }
+});
 
   const signUpSwitchButton = screen.getByRole('button', { name: 'Sign up' });
   await userEvent.click(signUpSwitchButton);
@@ -146,21 +162,19 @@ test.skip('calls registerUser function with correct data on sign up', async () =
   await userEvent.type(passwordInput, 'newpassword');
   await userEvent.type(repeatPasswordInput, 'newpassword');
 
-  const registerButton = await screen.findByRole('button', { name: 'Sign up', enabled: true });
+  const registerButton = await screen.findByRole('button', { name: 'Sign up' });
   expect(registerButton).toBeEnabled();
 
   await userEvent.click(registerButton);
 
-  const reEnabledRegisterButton = await screen.findByRole('button', { name: 'Sign up', enabled: true });
-  expect(reEnabledRegisterButton).toBeEnabled();
+  const signInButton = await screen.findByRole('button', { name: 'Sign in' });
+  expect(signInButton).toBeInTheDocument();
 
-  expect(mockFetch).toHaveBeenCalledTimes(1);
-
-  expect(mockFetch).toHaveBeenCalledWith(
-    'http://localhost:8080/register',
+  expect(apiRequest).toHaveBeenCalledTimes(1);
+  expect(apiRequest).toHaveBeenCalledWith(
+    'http://localhost/api/register',
     expect.objectContaining({
       method: 'POST',
-      headers: { 'Content-Type': 'Application/json' },
       body: JSON.stringify({ username: 'newuser', password: 'newpassword' }),
     })
   );

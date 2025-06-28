@@ -5,6 +5,7 @@ import Ball from '../src/lib_svelte/gameplay/Ball.svelte';
 // Global mocks
 let gameContextMock;
 let showGoalPopupMock;
+let userDataMock;
 
 // Mock svelte getContext
 vi.mock('svelte', async (original) => {
@@ -14,9 +15,23 @@ vi.mock('svelte', async (original) => {
     getContext: vi.fn((key) => {
       if (key === 'gameContext') return gameContextMock;
       if (key === 'showGoalPopup') return showGoalPopupMock;
+      if (key === 'USER_DATA') return userDataMock;
+      if (key === 'BACKEND_DATA') return {
+        host: 'http://localhost',
+        endpoints: { ballMoved: '/api/ballMoved' }
+      }; 
     }),
   };
 });
+
+const mockFetch = vi.fn(() =>
+  Promise.resolve({
+    status: 200,
+    ok: true,
+    json: () => Promise.resolve({ message: 'ok'}),
+  })
+);
+global.fetch = mockFetch;
 
 beforeEach(() => {
   // Setup mocked context
@@ -24,6 +39,8 @@ beforeEach(() => {
     isGameActive: true,
     strokeCount: 0,
   };
+
+  userDataMock = { id: 'test-user', token: 'dummy' };
 
   showGoalPopupMock = vi.fn();
 
@@ -41,6 +58,8 @@ beforeEach(() => {
   goal.style.width = '20px';
   goal.style.height = '20px';
   course.appendChild(goal);
+
+  mockFetch.mockClear();
 });
 
 afterEach(() => {
@@ -59,7 +78,7 @@ test("A golfball is rendered correctly", () => {
 
 test("A golfball can be shot, which increases the stroke count", async () => {
   const { container } = render(Ball, {
-    props: { startX: 0, startY: 0 },
+    props: { startX: 0, startY: 0, playable: true },
   });
 
   const ball = container.querySelector('.ball');
@@ -121,7 +140,7 @@ test("Does not increment stroke count if game is inactive", async () => {
 
 test("Ball reaching goal triggers showGoalPopup", async () => {
   const { container } = render(Ball, {
-    props: { startX: 100, startY: 100 },
+    props: { startX: 100, startY: 100, playable: true },
   });
 
   const ball = container.querySelector('.ball');

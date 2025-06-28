@@ -27,7 +27,7 @@
   
   setContext('gameContext', contextData);
 
-	function setupTrack(newTrack) {
+	export function setupTrack(newTrack) {
     track = newTrack;
     showPopup = false; 
     contextData.isGameActive = true; // reset game state
