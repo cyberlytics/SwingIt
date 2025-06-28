@@ -23,7 +23,7 @@
     })
     
     async function calculateWinner() {
-        await sortPlayersDesc()
+        await sortPlayersAsc()
 
         //fill first
         let pFirst = players[0]
@@ -33,30 +33,32 @@
                 players = players.filter(player => player != p);
             }
         });
+		console.log(players)
 
         //fill second
         let pSecond = players[0]
         players.forEach(p => {
             if (p.total == pSecond.total){
-                first.push(" "+p.name)
+                second.push(" "+p.name)
                 players = players.filter(player => player != p);
             }
         });
 
+		console.log(players)
         //fill third
         let pThird= players[0]
         players.forEach(p => {
             if (p.total == pThird.total){
-                first.push(" "+p.name)
+                third.push(" "+p.name)
                 players = players.filter(player => player != p);
             }
         });
     }
 
-    async function sortPlayersDesc() {
+    async function sortPlayersAsc() {
         for (var i = 0; i < players.length; i++) {
             for(var j = 0 ; j < players.length - i - 1; j++){ 
-                if (players[j].total < players[j + 1].total) {
+                if (players[j].total > players[j + 1].total) {
                     var temp = players[j];
                     players[j] = players[j+1];
                     players[j + 1] = temp;
@@ -65,7 +67,6 @@
         }
     }
     
-
     async function handleReturnToLobby(){
         options.joinLobby(lobbyId)
     }

@@ -10,15 +10,15 @@ export async function chatSendMessageHandler(req, res) {
   const message = req.body?.message;
 
   if (!userId) {
-    return res.status(400).json({ error: "Authenticated user ID is required." });
+    return res.status(400).json({ message: "Authenticated user ID is required." });
   }
 
   if (!lobbyId) {
-    return res.status(400).json({ error: "Lobby ID is required." });
+    return res.status(400).json({ message: "Lobby ID is required." });
   }
 
   if (!message || typeof message !== 'string' || message.trim() === '') {
-    return res.status(400).json({ error: "Message content is required and must be a non-empty string." });
+    return res.status(400).json({ message: "Message content is required and must be a non-empty string." });
   }
 
   // first check if the user is part of the lobby
@@ -32,7 +32,7 @@ export async function chatSendMessageHandler(req, res) {
   const checkResults = await query(checkQuery, checkParams);
 
   if (checkResults[0].count === 0) {
-    return res.status(403).json({ error: "User is not part of the lobby." });
+    return res.status(403).json({ message: "User is not part of the lobby." });
   }
 
   // insert the new chat message
@@ -45,7 +45,7 @@ export async function chatSendMessageHandler(req, res) {
   try {
     await query(insertQuery, insertParams);
   } catch (error) {
-    return res.status(500).json({ error: "Failed to send message." });
+    return res.status(500).json({ message: "Failed to send message." });
   }
 
   // broadcast this message to connected WebSocket clients here

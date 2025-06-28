@@ -9,6 +9,7 @@
 
     const backendData = getContext("BACKEND_DATA")
 
+	let error = $state('')
     let userInput = $state({
         username: "",
         password: "",
@@ -57,10 +58,13 @@
             sessionStorage.setItem("token", data.token);
             sessionStorage.setItem("username", userInput.username);
             sessionStorage.setItem("id", data.id);
+			error = ''
             onSuccess()
         }
-        catch(error) {
-            console.log(error)
+        catch(err) {
+            console.log(err.message)
+			clearPassword()
+			error = err.message
         }
         isSubmitEnabled = true
     }
@@ -76,20 +80,33 @@
                 })
             })
             console.log(data)
-
-            // logs the user in on sucessfull registration
-            loginUser()
+			switchForm()
+			error = ''
         }
-        catch(error) {
-           console.log(error) 
+        catch(err) {
+            console.log(err.message) 
+			clearPassword()
+			error = err.message	
         }
         isSubmitEnabled = true
     }
 
-    function clearInput() {
+	function clearPassword(){
+        userInput.password = ""
+        repeatedPassword = ""
+	}
+	 
+    function switchForm() {
         userInput.username = ""
         userInput.password = ""
         repeatedPassword = ""
+		error = ''
+
+		if (isLogin) {
+			isLogin = false
+		} else {
+			isLogin = true
+		}
     }
 
 </script>
@@ -100,9 +117,10 @@
     {#if isLogin}
 
     <div>
+		<div>{error}</div>
         <form>
-            <InputComponent bind:userInput={userInput.username} title="Username" type="text"/>
-            <InputComponent bind:userInput={userInput.password} title="Password" type="password"/>
+            <InputComponent bind:userInput={userInput.username} title="Username" type="text" {error}/>
+            <InputComponent bind:userInput={userInput.password} title="Password" type="password" {error}/>
         </form>
             <Button disabled={!isSubmitEnabled} variant="primary" size="medium" handleClick={async () => {
                     await loginUser()
@@ -111,17 +129,18 @@
             </Button>
         
         <div class="switch-form-text">
-            Don't have a Account? <button class="switch-form-button" onclick="{() => { isLogin = false; clearInput() }}">Sign up</button> 
+            Don't have a Account? <button class="switch-form-button" onclick="{() => { switchForm() }}">Sign up</button> 
         </div>
     </div>
 
     {:else}
 
     <div>
+		<div>{error}</div>
         <form>
-            <InputComponent bind:userInput={userInput.username} title="Username" type="text"/>
-            <InputComponent bind:userInput={repeatedPassword} title="Password" type="password"/>
-            <InputComponent bind:userInput={userInput.password} title="Repeat Password" type="password"/>
+            <InputComponent bind:userInput={userInput.username} title="Username" type="text" error={error}/>
+            <InputComponent bind:userInput={repeatedPassword} title="Password" type="password" error={error}/>
+            <InputComponent bind:userInput={userInput.password} title="Repeat Password" type="password" error={error}/>
         </form>
             <Button disabled={!isSubmitEnabled} variant="primary" size="medium" handleClick={async () => {
                     await registerUser()
@@ -129,7 +148,7 @@
                 Sign up
             </Button>
         <div class="switch-form-text">
-            Already have a Account? <button class="switch-form-button" onclick="{() => { isLogin = true; clearInput() }}">Sign in</button> 
+            Already have a Account? <button class="switch-form-button" onclick="{() => { switchForm() }}">Sign in</button> 
         </div>
     </div>
 

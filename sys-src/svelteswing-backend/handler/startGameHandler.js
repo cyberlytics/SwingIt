@@ -10,11 +10,11 @@ export async function startGameHandler(req, res) {
   const lobbyId = req.body?.lobbyId;
 
   if (!userId) {
-    return res.status(400).json({ error: "Authenticated user ID is required." });
+    return res.status(400).json({ message: "Authenticated user ID is required." });
   }
 
   if (!lobbyId) {
-    return res.status(400).json({ error: "Lobby ID is required." });
+    return res.status(400).json({ message: "Lobby ID is required." });
   }
 
   // first check if the user is part of the lobby
@@ -28,7 +28,7 @@ export async function startGameHandler(req, res) {
   const checkResults = await query(checkQuery, checkParams);
 
   if (checkResults[0].count === 0) {
-    return res.status(403).json({ error: "User is not part of the lobby." });
+    return res.status(403).json({ message: "User is not part of the lobby." });
   }
 
   // reset the game state for the users in the lobby

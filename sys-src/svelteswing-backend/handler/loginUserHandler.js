@@ -14,15 +14,15 @@ export function loginUserHandler(req, res) {
 
   // basic validation
   if (!username || !password) {
-    return res.status(400).json({ error: "Request has no body." });
+    return res.status(400).json({ message: "Request has no body." });
   }
 
   if (typeof username !== "string" || username.trim() === "") {
-    return res.status(400).json({ error: "Invalid or missing username." });
+    return res.status(400).json({ message: "Invalid or missing username." });
   }
 
   if (typeof password !== "string" || password.trim() === "") {
-    return res.status(400).json({ error: "Invalid or missing password." });
+    return res.status(400).json({ message: "Invalid or missing password." });
   }
 
   const hashedPassword = crypto.createHash("sha256")
@@ -36,6 +36,10 @@ export function loginUserHandler(req, res) {
 
     const user = results[0];
 
+	if(user == null){
+        return res.status(401).json({ message: "Invalid username or password." });
+	} 
+
     if(user.password === hashedPassword){
         const token = jwt.sign(
           { id: user.id, username: user.username },
@@ -45,7 +49,7 @@ export function loginUserHandler(req, res) {
         return res.status(200).json({id: user.id, token: token});
     }
     else{
-        return res.status(401).json({ error: "Invalid username or password." });
+        return res.status(401).json({ message: "Invalid username or password." });
     }
   });
 }
