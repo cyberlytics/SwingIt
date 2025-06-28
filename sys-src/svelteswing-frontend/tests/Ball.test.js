@@ -67,7 +67,7 @@ afterEach(() => {
   vi.resetAllMocks();
 });
 
-test("A golfball is rendered correctly", () => {
+test("golfball is rendered correctly", () => {
   const { container } = render(Ball, {
     props: { startX: 0, startY: 0 },
   });
@@ -76,7 +76,7 @@ test("A golfball is rendered correctly", () => {
   expect(ballEl).toBeInTheDocument();
 });
 
-test("A golfball can be shot, which increases the stroke count", async () => {
+test("golfball can be shot, which increases the stroke count", async () => {
   const { container } = render(Ball, {
     props: { startX: 0, startY: 0, playable: true },
   });
@@ -108,7 +108,7 @@ test("A golfball can be shot, which increases the stroke count", async () => {
   expect(gameContextMock.strokeCount).toBe(1);
 });
 
-test("Does not increment stroke count if game is inactive", async () => {
+test("does not increment stroke count if game is inactive", async () => {
   gameContextMock.isGameActive = false;
 
   const { container } = render(Ball, {
@@ -138,7 +138,7 @@ test("Does not increment stroke count if game is inactive", async () => {
   expect(gameContextMock.strokeCount).toBe(0);
 });
 
-test("Ball reaching goal triggers showGoalPopup", async () => {
+test("ball reaching goal triggers showGoalPopup", async () => {
   const { container } = render(Ball, {
     props: { startX: 100, startY: 100, playable: true },
   });

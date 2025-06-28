@@ -40,7 +40,7 @@
             }));
 
         } catch (e) {
-            error = 'Fehler beim Laden der Lobbies';
+            error = 'Error when loading lobbies';
             console.error(e);
         }
     }

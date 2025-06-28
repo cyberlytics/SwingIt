@@ -1,4 +1,4 @@
-import { it, expect, vi, beforeEach } from 'vitest';
+import { test, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/svelte';
 import { getContext } from 'svelte';
 import Chat from '../src/lib_svelte/ui/Chat.svelte';
@@ -53,7 +53,7 @@ beforeEach(() => {
     ]);
 });
 
-it('should load chat-history when mounting', async () => {
+test('should load chat-history when mounting', async () => {
     render(Chat, { selectedLobbyId: '123' });
     
     expect(apiRequest).toHaveBeenCalledWith(
@@ -71,7 +71,7 @@ it('should load chat-history when mounting', async () => {
     expect(message).toBeInTheDocument();
 });
 
-it('should be able to send message', async () => {
+test('should be able to send message', async () => {
     render(Chat, { selectedLobbyId: '123' });
 
     const input = screen.getByPlaceholderText('Write Message...');
@@ -95,7 +95,7 @@ it('should be able to send message', async () => {
     );
 });
 
-it('should not be able to send empty message', async () => {
+test('should not be able to send empty message', async () => {
     render(Chat, { selectedLobbyId: '123' });
 
     const sendButton = screen.getByText('Send');
@@ -108,7 +108,7 @@ it('should not be able to send empty message', async () => {
     );
 });
 
-it('should show new messages', async () => {
+test('should show new messages', async () => {
     const { container } = render(Chat, { selectedLobbyId: '123' });
 
     // get websocket callback

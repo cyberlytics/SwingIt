@@ -1,4 +1,4 @@
-import { render, fireEvent } from "@testing-library/svelte";
+import { render } from "@testing-library/svelte";
 import { vi, test, expect, beforeEach, afterEach } from "vitest";
 import Course from "../src/lib_svelte/gameplay/Course.svelte";
 
@@ -52,7 +52,7 @@ afterEach(() => {
   vi.resetAllMocks();
 });
 
-test("Course renders correctly with Track 1 at the beginning", () => {
+test("course renders correctly with Track 1 at the beginning", () => {
   const { container } = render(Course, {
     props: { players, options, lobbyId }
   });
@@ -64,7 +64,7 @@ test("Course renders correctly with Track 1 at the beginning", () => {
   expect(ball).toBeInTheDocument();
 });
 
-test("Switching tracks renders correct goals", async () => {
+test("switching tracks renders correct goals", async () => {
   const { component, container } = render(Course, {
     props: { players, options, lobbyId }
   });
