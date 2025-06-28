@@ -1,4 +1,4 @@
-import { render, fireEvent } from "@testing-library/svelte";
+import { render } from "@testing-library/svelte";
 import { vi, test, expect, beforeEach, afterEach } from "vitest";
 import Course from "../src/lib_svelte/gameplay/Course.svelte";
 
@@ -13,9 +13,25 @@ vi.mock("svelte", async (original) => {
     getContext: vi.fn((key) => {
       if (key === "gameContext") return gameContextMock;
       if (key === "showGoalPopup") return showGoalPopupMock;
+      if (key === "USER_DATA") return { id: "test-user", name: "Test User" };
+      if (key === "gameOptions") return { mapCount: 3 };
     }),
   };
 });
+
+const players = [{ id: "test-user", name: "Test User" }];
+const options = {};
+const lobbyId = "lobby-1";
+
+const { container } = render(Course, {
+    props: { players, options, lobbyId }
+  });
+
+  const goal = container.querySelector("#goal1");
+  const ball = container.querySelector(".ball");
+
+  expect(goal).toBeInTheDocument();
+  expect(ball).toBeInTheDocument();
 
 beforeEach(() => {
   gameContextMock = {
@@ -36,8 +52,10 @@ afterEach(() => {
   vi.resetAllMocks();
 });
 
-test("Course renders correctly with Track 1 at the beginning", () => {
-  const { container } = render(Course);
+test("course renders correctly with Track 1 at the beginning", () => {
+  const { container } = render(Course, {
+    props: { players, options, lobbyId }
+  });
 
   const goal = container.querySelector("#goal1");
   const ball = container.querySelector(".ball");
@@ -46,8 +64,10 @@ test("Course renders correctly with Track 1 at the beginning", () => {
   expect(ball).toBeInTheDocument();
 });
 
-test("Switching tracks renders correct goals", async () => {
-  const { component, container } = render(Course);
+test("switching tracks renders correct goals", async () => {
+  const { component, container } = render(Course, {
+    props: { players, options, lobbyId }
+  });
 
   //switch to track 2
   component.setupTrack(2);
