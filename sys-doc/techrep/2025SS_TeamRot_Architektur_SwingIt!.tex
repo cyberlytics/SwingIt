@@ -1,0 +1,391 @@
+\PassOptionsToPackage{type=CC,modifier=by,version=4.0}{doclicense}
+\documentclass[conference,a4paper,flushend]{cs-techrep}
+\pdfoutput=1 % pdflatex hint for arxiv.org (within first 5 lines)
+
+% Class cs-techrep.cls loads biblatex / biber with predefined options
+\addbibresource{embedded.bib}       % its content is declared below, embedded within this tex-file
+\addbibresource{webdev_commons.bib} % includes REST, React, Angular, Vue, Svelte, Docker, AWS-*, Socket.IO, and many more!
+\addbibresource{cpn_all_all.bib}    % includes all previous CyberLytics@OTH-AW technical reports
+
+% ======================================================================
+% EDIT THESE:   
+
+\cstechrepAuthorListTex{Christian Feller, Jonas Hayo, Luca Weiß, Leon Kaufmann und Christoph P.\ Neumann,\orcidlink{0000-0002-5936-631X}}
+\cstechrepAuthorListBib{Christian Feller, Jonas Hayo, Luca Weiß, Leon Kaufmann und Christoph P. Neumann}
+
+% Capitalization: https://capitalizemytitle.com/style/Chicago/
+\cstechrepTitleTex{SwingIt!: Eine webbasierte\\Echtzeit-Minigolfplattform für mehrere Spieler}
+ % IF you need manual linebreaks in the titel, then clone the title without linebreaks for BibTeX:
+\cstechrepTitleBib{{\cstechrepTitleTex}}
+
+\cstechrepDepartment{CyberLytics\-/Lab at the Department of Electrical Engineering, Media, and Computer Science}
+%\cstechrepDepartment{CyberLytics\-/Lab an der Fakultät Elektrotechnik, Medien und Informatik} % DE
+\cstechrepInstitution{Ostbayerische Technische Hochschule Amberg\-/Weiden}
+\cstechrepAddress{Amberg, Germany}
+%\cstechrepAddress{Amberg, Deutschland} % DE
+\cstechrepType{Technische Berichte}
+%\cstechrepType{Konzeptpapier} % DE
+\cstechrepYear{2025}
+\cstechrepMonth{6}
+\cstechrepNumber{CL-CP-\cstechrepYear{}-42}
+%\cstechrepLang{english}  % en-US
+\cstechrepLang{ngerman} % DE
+
+% Special remark on babel/csquotes terminology in regard with US-vs-UK:
+% en-US  = [english]/[american]/[usenglish] (+ [canadian])
+% en-UK  =           [british] /[ukenglish] (+ [australian]) <OXFORD>
+% For cs-techrep (like ACM), the recommended english variant is en-US!
+
+% DO NOT DELETE THIS:
+\filecontentsForceExpansion|[] % force command expansion inside a filecontents* environment
+\begin{filecontents*}[overwrite]{selfref.bib}
+    @TECHREPORT{selfref,
+        author      = {Christian Feller and Jonas Hayo and Luca Weiß and Leon Kaufmann and Christoph P. Neumann},
+        title       = {SwingIt!: Eine webbasierte Echtzeit-Minigolfplattform für mehrere Spieler},
+        institution = {Ostbayerische Technische Hochschule Amberg-Weiden, CyberLytics-Lab at the Department of Electrical Engineering, Media, and Computer Science},
+        type        = {Technische Berichte},
+        number      = {CL-CP-2025-42},
+        year        = {2025},
+        month       = {Juni},
+        langid      = {german}
+    }
+\end{filecontents*}
+
+% ======================================================================
+% EDIT THIS:
+
+\begin{filecontents}[overwrite]{embedded.bib}
+@online{ieee2015howto,
+    author = {Michael Shell},
+    title = {How to Use the {IEEEtran} \LaTeX\ Class},
+    url = {http://mirrors.ctan.org/macros/latex/contrib/IEEEtran/IEEEtran_HOWTO.pdf},
+    year = {2015}
+}
+@online{ieee2018formattingrules,
+    author = {{IEEE}},
+    title = {Conference Template and Formatting Specifications},
+    url = {https://www.ieee.org/content/dam/ieee-org/ieee/web/org/conferences/Conference-template-A4.doc},
+    year = {2018}
+}
+@online{iaria2014formattingrules,
+    author = {{IARIA}},
+    title = {Formatting Rules},
+    url = {http://www.iaria.org/formatting.doc},
+    year = {2014}
+}
+@online{iaria2009editorialrules,
+    _author = {Cosmin Dini},
+    author = {{IARIA}},
+    title = {Editorial Rules},
+    url = {https://www.iaria.org/editorialrules.html},
+    year = {2009}
+}
+@online{languagetool,
+    author = {{LanguageTooler GmbH}},
+    title  = {{LanguageTool: AI-based grammar checker}},
+    url    = {https://languagetool.org/overleaf}
+}
+@online{overleaf,
+    author = {{Digital Science UK Limited}},
+    title  = {{Overleaf}},
+    url    = {https://www.overleaf.com}
+}
+\end{filecontents}
+
+\usepackage{fontawesome} % i.a., \faWarning{}
+\usepackage{relsize}     % i.a., \textsmaller{...}
+\usepackage{lipsum}      % for blindtext
+
+% For the types of users diagram (like an organigram / org chart)
+\usepackage[edges]{forest} % = pgf/TikZ-based package for drawing trees
+\usetikzlibrary{fit}
+
+% ======================================================================
+
+% Prevent a page break before an itemize list, because we will use them
+% for user stories / acceptance criteria:
+\makeatletter
+\@beginparpenalty=10000
+\makeatother
+
+% cf. https://ctan.org/pkg/acronym
+% Usage:
+% singular, within sentence       = \ac{gui}
+% singular, beginning of sentence = \Ac{gui}
+% plural, within sentence         = \acp{gui}
+% plural, beginning of sentence   = \Acp{gui}
+\begin{acronym}
+    \acro{gui}[GUI]{Graphical User Interface}
+    \acro{ide}[IDE]{Integrated Development Environment}
+\end{acronym}
+
+% https://www.silbentrennung24.de/
+% https://www.hyphenation24.com/
+\hyphenation{block-chain block-chains Ethe-re-um}
+
+\begin{document}
+\selectlanguage{\cstechrepLang}
+
+\maketitle
+
+\renewcommand{\abstractname}{Zusammenfassung}
+\begin{abstract}
+SwingIt! ist eine Webanwendung, welche vom klassischen Minigolf inspiriert wurde. Sie ermöglicht es Freunden und Fremden, über öffentliche oder private Lobbys zusammen Minigolf zu spielen. Es handelt sich hierbei um ein 2D-Minigolf-Spiel in Top-Down-Ansicht.
+\end{abstract}
+
+% A list of IEEE Computer Society appoved keywords can be obtained at
+% http://www.computer.org/mc/keywords/keywords.htm
+\begin{IEEEkeywords}
+Svelte, Express.js, REST-API, WebSocket, NodeJS, JavaScript, MySQL, Docker, Containerization
+\end{IEEEkeywords}
+
+\section{Einleitung}
+
+SwingIt! ist ein 2D-Minigolf-Spiel in Top-Down-Ansicht, welches mehreren Spielern ermöglicht, sich auf einem digitalen Golfkurs gegenüberzutreten. Ziel dieses Projektes ist eine Webanwendung, welche registrierten Spielern erlaubt, Minigolf-Sessions zu eröffnen. Andere registrierte Spieler können diesen Sessions danach beitreten. \\
+Das MVP umfasste folgende Aspekte:
+\begin{itemize}
+  \item Registrierung und Anmeldung von Spielern.
+  \item Erstellung von Lobby durch angemeldeten Spieler.
+  \item Start einer Golfbahn mit einem Spieler.
+  \item Abschluss des Golfkurses durch Treffen des Ziels durch Golfball.
+\end{itemize}
+Folgende Erweiterungen wurden danach umgesetzt:
+\begin{itemize}
+  \item Spieler können sich gemeinsam in einer Lobby zusammenfinden.
+  \item Beschränkung der maximalen Schlaganzahl, abhängig der Schwierigkeit der Golfbahn.
+  \item Implementierung von Ergebnisliste.
+  \item Erhöhung der Golfbahnanzahl und Zusammenführung in einen Golfkurs.
+  \item Gestaltung von Golfbahnen mit verschiedenen Hindernissen/Effekten.
+  \item Implementierung von simpler Chatfunktion.
+  \item Implementierung von Lobbysuchfunktion in welcher öffentliche Lobbys gefunden werden können.
+\end{itemize}
+
+\section{Inspirationen}
+Folgende Anwendungen dienen als Inspiration:
+\begin{itemize}
+  \item \textbf{2D-mini-golf} (\url{https://github.com/xFrednet/2D-mini-golf} mit verschiedenen Hindernissen auf 2D-Spielfeld und Ball-Kollision.
+  \item \textbf{Mini-Golf} (\url{https://github.com/swapnilrane24/Mini-Golf}) mit einfacher Drag-and-Release-Mechanik für die Bewegung des Balls.
+  \item \textbf{JSBilliards} (\url{https://cptleo92.github.io/JSBilliards/} für die Physik des Golfballs. 
+  \item \textbf{Golf With Your Friends} (\url{https://store.steampowered.com/app/431240/Golf_With_Your_Friends/}) mit ausgefeiltem Lobby-System und Online-Multiplayer-Modus.
+\end{itemize}
+
+\section{Funktionale Anforderungen\\User Stories}
+
+
+
+\subsection{MUST}
+
+\begin{enumerate}[{US}1]
+	
+\item \textbf{Registrierung eines Spielers}: Als sozialer Spieler möchte ich mich registrieren können, um mit meinen Freunden zu spielen.
+	\begin{enumerate}
+    \item Angenommen es existiert noch kein Account mit dem gleichen Namen.
+	\item Wenn der Spieler seine Nutzerdaten eingibt
+    \item Und Nutzername und Password valide sind
+	\item Dann müssen Nutzername und Password in einer Datenbank gespeichert werden
+    \item Und es muss ein neuer Account angelegt werden
+	\end{enumerate}
+
+\item \textbf{Anmeldung eines Spielers}: Als sozialer Spieler möchte ich mich anmelden können, um mit meinen Freunden zu spielen.
+	\begin{enumerate}
+    \item Angenommen alle Felder der Login Form sind ausgefüllt
+	\item Wenn der Spieler den Login Button betätigt
+    \item Und es existiert ein Account mit den eingegebenen Nutzerdaten
+	\item Dann müssen die passenden Nutzerdaten geladen werden
+    \item Und der Spieler muss zum Spiel weitergeleitet werden
+	\end{enumerate}
+
+\item \textbf{Erstellen einer Lobby}: Als motivierter Spieler möchte ich eine Lobby erstellen können, um das Spiel spielen zu können \cite{ModA-TR-2023SS-WAE-TeamWeiss-Neunerln} \cite{ModA-TR-2023SS-BCN-TeamGruen-TorpedoTactics}.
+	\begin{enumerate}
+    \item Angenommen der Spieler ist angemeldet
+	\item Wenn der Spieler eine Lobby erstellt
+	\item Dann muss die Lobby für andere Spieler sichtbar sein
+    \item Und das Spiel muss unabhängig von der Lobbymitgliederanzahl gestartet werden können.
+	\end{enumerate}
+
+\item \textbf{Einladen anderer Spieler}: Als sozialer Spieler möchte ich andere Spieler mithilfe eines Codes einladen können, damit sie die Lobby nicht suchen müssen.
+	\begin{enumerate}
+    \item Angenommen der Spieler hat eine Lobby erstellt
+	\item Wenn ein anderer Spieler den Lobbycode benutzt um einer Lobby beizutreten
+	\item Dann muss der neue Spieler Mitglied der Lobby sein
+	\end{enumerate}
+
+\item \textbf{Suche von Lobbys}: Als sozialer Spieler möchte ich nach Lobbys suchen können, um ihnen beitreten zu können.
+	\begin{enumerate}
+    \item Angenommen es existieren offene Lobbys
+	\item Wenn der Spieler nach allen Lobbys sucht
+	\item Dann müssen alle Lobbys angezeigt werden
+    \item Und der Spieler muss nach Beitritt Mitglied dieser Lobby sein
+	
+	\end{enumerate}
+
+\item \textbf{Anzeige der aktuellen Schlaganzahl}: Als kompetitiver Spieler möchte ich meine aktuellen Schläge sehen können, um zu sehen, wie gut ich bin.
+	\begin{enumerate}
+    \item Angenommen das Spiel wurde gestartet
+    \item Wenn der Spieler einen Schlag tätigt
+    \item Und der der Ball sich nach Ausführung des Schlags bewegt
+	\item Dann muss der Schlag mitgezählt werden
+    \item Und die Gesamtzahl der Schläge für den Spieler einsehbar sein
+	\end{enumerate}
+
+\item \textbf{Anzeige eines Scorebords}: Als kompetitiver Spieler möchte ich ein Scoreboard mit den Ergebnissen aller Spieler der bespielten Bahnen haben, um mich vergleichen zu können.
+	\begin{enumerate}
+    \item Angenommen der Spieler befindet sich in einem Spiel
+    \item Wenn ein Schlag von einem der Lobbymitglieder getätigt wird
+	\item Dann wird dieser erfasst und mit allen anderen Lobbymitgliedern geteilt
+    \item Und synchon bei allen Aktualisiert und in einem Dashboard auf dem UI angezeigt
+	\end{enumerate}
+
+\item \textbf{Rotation der Schlagrichtung}: Als Spieler möchte ich den Ball in 360° schießen können, um den Ball in das Loch stoßen zu können.
+	\begin{enumerate}
+    \item Angenommen der Spieler hat die Möglichkeit den Ball zu bewegen
+    \item Wenn der Spieler die Richtung des Schlages ändert
+	\item Dann muss die Richtung des Balls sich der Richtung des Schlages anpassen
+    \item Und sich in die Vorgegebene Richtung bewegen
+	\end{enumerate}
+
+\item \textbf{Stärke des Schlages}: Als Spieler möchte ich die Stärke meines Schlages bestimmen, um genauer schießen zu können.
+	\begin{enumerate}
+    \item Angenommen der Spieler hat die Möglichkeit den Ball zu bewegen
+    \item Wenn der Spieler die Stärke des Schlages ändert
+	\item Dann muss sich auch die Geschwindigkeit des Balls ändern
+	\end{enumerate}
+    
+\item \textbf{Erhöhen der Schlaganzahl}: Als kompetitiver Spieler möchte ich durch Treffen des Lochs mit dem Ball meine Punktzahl erhöhen, um das Spiel gewinnen zu können.
+	\begin{enumerate}
+    \item Angenommen der Spieler befindet sich in einem Spiel
+    \item Wenn der Spieler den Ball bewegt
+	\item Dann muss sich die Schlaganzahl des Spielers, der den Schlag getätigt hat, erhöhen
+	\end{enumerate}
+
+    \begin{figure*}[!b]
+      \centering
+      \fbox{\includegraphics[width=1.0\linewidth]{screenshot.png}}
+      \caption{Screenshot des Gameplays}
+      \label{fig:screenshot}
+  \end{figure*}
+
+  \begin{figure*}[!t]
+      \centering
+      \fbox{\includegraphics[width=1.0\linewidth]{architektur.png}}
+      \caption{SwingIt! Architektur}
+      \label{fig:architektur}
+  \end{figure*}
+
+\subsection{SHOULD}
+\item \textbf{Kommunikation über einen Chat}: Als sozialer Spieler möchte ich mit anderen Spielern aus der Lobby kommunizieren können, um sich abstimmen zu können
+	\begin{enumerate}
+    \item Angenommen der Spieler befindet sich in einer Lobby
+    \item Wenn der Spieler eine Nachricht in das Chatfenster eingibt
+    \item Und die Lobby mehrere Mitglieder hat
+	\item Dann muss das Chatfenster von allen Lobbymitgliedern mit dieser Nachricht in Echtzeit aktualisiert werden 
+    \item Und alle Mitglieder müssen diese Nachricht sehen können
+	\end{enumerate}
+    
+\item \textbf{Erstellen einer privaten Lobby}: Als Spieler möchte ich eine private Lobby erstellen können, damit andere Spieler beim Beitritt zur Lobby nach einem Passwort gefragt werden.
+	\begin{enumerate}
+    \item Angenommen der Spieler ist angemeldet
+    \item Wenn der Spieler eine Lobby erstellt
+    \item Und er die Lobby auf privat stellt
+	\item Dann muss jeder Spieler der der nicht mithilfe eines Codes beitritt, nach einem Passwort gefragt werden
+    \item Und der betretende Spieler muss nach erfolgreicher Eingabe des Passworts Mitglied der Lobby sein
+	\end{enumerate}
+
+\item \textbf{Vorzug der Lobbys von Freunden}: Als sozialer Spieler möchte ich nach Lobbys meiner Freunde suchen können, um schneller mit ihnen spielen zu können.
+	\begin{enumerate}
+    \item Angenommen der Spieler hat andere Spieler als Freund markiert
+    \item Wenn der Spieler nach Lobbys sucht
+	\item Dann werden ihm zuerst die Lobbys seiner Freunde angezeigt
+	\end{enumerate}
+
+\item \textbf{Spielerwechsel beim Erreichen der Schlagobergrenze}: Als ungeduldiger Spieler möchte ich einen Spielerwechsel bei Erreichung der maximalen Schlaganzahl \cite{ModA-TR-2023SS-BCN-TeamBlau-FancyChess}
+	\begin{enumerate}
+    \item Angenommen der Spieler spielt ein Spiel auf einer beliebigen Bahn
+    \item Wenn der Spieler eine bestimmte Anzahl an Schlägen erreicht
+    \item Und diese die Obergrenze der Schlaganzahl einer Bahn erreicht
+	\item Dann wird der Zug des aktuellen Spielers beendet
+    \item Und der nächste Spieler ist am Zug
+    \end{enumerate}
+
+\item \textbf{Anbieten von verschiedenen Bahnen}: Als Spieler möchte ich verschiedene Bahnen mit unterschiedlichen Schwierigkeitsgraden haben, damit das Spielen nicht eintönig ist.
+	\begin{enumerate}
+    \item Angenommen es existieren mehrere Bahnen
+    \item Wenn der Spieler eine Bahn zum Spielen aussucht
+	\item Dann werden die Bahnen nach Schwierigkeit sortiert
+    \end{enumerate}
+
+\item \textbf{Anzeigen einer Voraussage des Schlages}: Als Spieler möchte ich bei der Vorbereitung meines Schlages eine Linie sehen können, um beim Schlagen besser zielen zu können.
+	\begin{enumerate}
+    \item Angenommen der Spieler ist am Zug und muss seinen Schlag tätigen
+    \item Wenn der Spieler im Prozess ist die Richtung und Stärke des Balls einzustellen
+	\item Dann muss eine Linie auf dem Spielfeld angezeigt werden 
+    \item Und den Schlag in Echtzeit voraussagen
+    \end{enumerate}
+
+\subsection{COULD}
+\item \textbf{Anzeige der maximalen Schlaganzahl einer Bahn}: Als kompetitiver Spieler möchte ich die maximale Schlaganzahl der aktuellen Bahn sehen können.
+	\begin{enumerate}
+    \item Angenommen alle Bahnen haben eine maximale Schlaganzahl
+    \item Wenn der Spieler ein Spiel auf einer beliebigen Bahn spielt
+	\item Dann muss die maximale Schlaganzahl für den Spieler einsehbar sein können
+    \end{enumerate}
+
+\subsection{WONT}
+\item \textbf{Zeitgleiche Ausführung der Züge}: Als kompetitiver Spieler möchte ich meinen Zug zeitgleich mit meinen Rivalen machen, um bei schnellerer Ausführung mehr Punkte zu erreichen.
+	\begin{enumerate}
+    \item Angenommen der Spieler befindet sich in einem Spiel mit mehren Teilnehmern
+    \item Wenn ein Spieler den Ball stößt
+	\item Dann können er dies jeder Zeit wiederholen ohne auf andere Spieler warten zu müssen
+    \end{enumerate}
+
+\item \textbf{Kugel Kollision}: Als kompetitiver Spieler möchte ich meine Kugel mit den Kugeln meiner Rivalen kollidieren lassen, um die Richtung des Balls der anderen Spieler zu beeinflussen.
+	\begin{enumerate}
+    \item Angenommen der Spieler befindet sich in einem Spiel mit mehren Teilnehmern 
+    \item Wenn zwei Spieler ihren Ball zeitgleich stoßen
+    \item Und und die Kugeln kollidieren
+	\item Dann soll die Bahn beider Kugeln beeinflusst werden
+    \item Und die Richtung beider Kugeln wird verändert
+    \end{enumerate}
+    
+\end{enumerate}
+
+\section{Nicht-funktionale Anforderungen}
+\subsection{Oberflächenanforderungen}
+Der Punktestand der aktuellen Bahn ist leicht erfassbar und gut lesbar. Das Zielloch und die Hindernisse (z.B. Wände, Wassergräben) sowie die aktuelle Position des Golfballs heben sich visuell deutlich durch Farbe, Form und/oder Textur vom Hintergrund der Golfbahn ab. Für alle Buttons und Texte wird eine einheitliche Designsprache (z.B. Farbpalette, Schriftfamilie, Formgebung) verwendet. Das Interagieren mit der Oberfläche wird durch entsprechende Hervorhebungen und Animationen verdeutlicht, um ausgewählte Elemente zu visualisieren. Die Anordnung der Elemente folgt einem logischen und wiederkehrenden Muster auf allen Spielbildschirmen. Während einer Partie ist der eigene Golfball von den anderen unterscheidbar. \autoref{fig:screenshot} zeigt den Bildschirm während des Gameplays.
+
+\subsection{Steuerungsanforderungen}
+Die Verzögerung zwischen der Eingabe des Spielers (Mausbewegung, Klick) und der visuellen Reaktion im Spiel ist minimal, um ein direktes und reaktionsschnelles Spielgefühl zu gewährleisten. Die Richtung der Flugbahn wird direkt und proportional zur horizontalen Mausbewegung abgebildet. Die Stärke des Schlages wird präzise und proportional zur vertikalen Mausbewegung oder der Dauer des Mausklicks erfasst und übersetzt.
+
+\subsection{Leistungsanforderungen}
+Die Animationen des Golfballs (Bewegung, Kollisionen) erfolgen mit mindestens [z.B. 30] Bildern pro Sekunde (FPS), um eine flüssige und realistische Darstellung zu gewährleisten. Physikalische Gesetze (z.B. Reibung, Abprallwinkel) werden nachvollziehbar simuliert. Die Bildrate bleibt während des gesamten Spielverlaufs konsistent. Während einer Mehrspieler-Sitzung wird der Spielablauf der anderen Spieler in Echtzeit für den Nutzer sichtbar dargestellt, und die Server-Verbindung bleibt durchgehend aktiv. Suchanfragen für Lobbys werden schnell durchgeführt. 
+
+\subsection{Umgebungsanforderungen}
+Das Spiel lässt sich in allen modernen Webbrowsern gut und zuverlässig spielen. Die Spielelemente passen sich dynamisch an verschiedene Monitor-Größen und Seitenverhältnisse an, ohne wichtige Informationen zu verlieren oder die Benutzerfreundlichkeit einzuschränken. Das Layout skaliert flüssig und die Steuerelemente bleiben gut bedienbar. 
+
+\section{Architektur und Technologien}
+
+\subsection{Architektur}
+Die Anwendung ist in separate Container aufgeteilt, um eine flexible Entwicklung zu ermöglichen. Dabei wird Docker \cite{docker} zur Containerisierung \cite{containerization} genutzt. Mit dieser Struktur können alle Bestandteile unabhängig voneinander entwickelt, erweitert oder ausgetauscht werden. Ein wesentlicher Vorteil dieser Herangehensweise ist, dass alle Entwickler unabhängig von ihrem Betriebssystem auf einer einheitlichen Plattform mitarbeiten können. Zudem kann dieselbe Konfiguration mittels einer Definition per Docker-Compose \cite{docker-compose} später auch im Produktivsystem genutzt werden und das Deployment in der Cloud, bspw. mit Hilfe von Amazon Elastic Container Service (ECS) \cite{aws-ecs} von Amazon Web Services (AWS) \cite{aws} erleichtern. Der genaue Aufbau sowie die Kommunikationswege zwischen den Containern sind in \autoref{fig:architektur} ersichtlich und werden im Folgenden noch im Detail beschrieben.
+
+\begin{figure*}[!t]
+      \centering
+      \fbox{\includegraphics[width=1.0\linewidth]{sequenzdiagramm.png}}
+      \caption{Sequenzdiagramm zum Versand und Empfang von Chat Nachrichten}
+      \label{fig:sequenzdiagramm}
+  \end{figure*}
+
+\subsection{Frontend}
+Zur Erstellung des Frontends und der Benutzeroberfläche wird das JavaScript-Framework Svelte \cite{svelte} \cite{ModA-TR-2024SS-WAE-TeamWeiss-Geodingens} verwendet. Damit lassen sich Komponenten und Reaktivität kompakt beschreiben und der Code wird durch Kompilierung zusätzlich optimiert. Zur Ausführung werden neben den individuellen Assets wie Bildern nur jeweils eine HTML-, CSS- und JavaScript-Datei benötigt. Diese werden über den HTTP-Webserver nginx bereitgestellt, welcher zusätzlich noch als Reverse-Proxy fungiert und eingehende Anfragen entsprechend des Pfades auch an das Backend weiterleiten kann. Zur Erstellung der Spieloberfläche und der zur Spielmechanik gehörenden Objekte wie dem Spielfeld und den Golfbällen kommen neben den bereits genannten Webtechnologien keine weiteren Bibliotheken zum Einsatz. In Betracht gezogen, aber nicht genutzt, wurden p5.js \cite{p5js} wegen zu hoher Komplexität für das Projekt und PixiJS \cite{pixijs} wegen schlechter Kompatibilität zum State-Management von Svelte.
+\subsection{Backend}
+Über eine REST-API \cite{restfulapi} und WebSockets \cite{websocket-whatwg} kommuniziert das Frontend mit dem Backend, was sich auch schon in anderen Projekten wie Neunerln \cite{ModA-TR-2023SS-WAE-TeamWeiss-Neunerln} und Nautical Nonsense \cite{ModA-TR-2023SS-BDCC-TeamBlau-NauticalNonsense} für Spiele als gut geeignet herausgestellt hat. Im Backend findet die JavaScript-Laufzeitumgebung Node.js \cite{node} Verwendung. Das Express.js Framework \cite{express} dient zur Bearbeitung von Anfragen, der Verwaltung der Geschäftslogik und dem Zugriff auf die Datenbank. Sollen Aktionen im Spiel in Echtzeit unter den Spielern ausgetauscht werden, kommen die WebSocket-Verbindungen, die mit Hilfe des Pakets ws \cite{ws_2025} implementiert sind, zum Einsatz. Dies ist beispielsweise beim integrierten Chat der Fall. Das Zusammenwirken und die zeitliche Abfolge von HTTP-Anfragen und die Verteilung von Nachrichten über WebSockets wird in \autoref{fig:sequenzdiagramm} ersichtlich.
+
+\subsection{Datenbank}
+In der Datenbank werden Accountdaten, Statistiken und Informationen zu Spielständen der Mehrspieler-Sessions persistent gespeichert. Hier wird das relationale Datenbankverwaltungssystem MySQL \cite{mysql} genutzt. Das Datenbankschema kann mit inkrementellen Migrationsdateien abgebildet werden und damit kann jederzeit eine neue Datenbank erstellt oder eine bestehende Datenbank ohne Datenverlust verändert werden. Dies ist sowohl für die Test- als auch die Produktivumgebung von Vorteil.
+
+\newline{}
+
+% ======== References =========
+\sloppy
+\printbibliography[notcategory=selfref]
+
+\end{document}
