@@ -31,11 +31,11 @@ export async function createLobbyHandler(req, res) {
 
   // basic validation
   if (!name) {
-    return res.status(400).json({ error: "Request has no body." });
+    return res.status(400).json({ message: "Request has no body." });
   }
 
   if (typeof name !== "string" || name.trim() === "" || name.length > 255) {
-    return res.status(400).json({ error: "Invalid or missing name." });
+    return res.status(400).json({ message: "Invalid or missing name." });
   }
 
   // generate a unique code for the lobby

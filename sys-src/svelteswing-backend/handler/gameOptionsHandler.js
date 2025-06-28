@@ -11,11 +11,11 @@ export async function setGameOptions(req, res) {
   const trackCount = req.body?.trackCount;
 
   if (!userId) {
-    return res.status(400).json({ error: "Authenticated user ID is required." });
+    return res.status(400).json({ message: "Authenticated user ID is required." });
   }
 
   if (!lobbyId) {
-    return res.status(400).json({ error: "Lobby ID is required." });
+    return res.status(400).json({ message: "Lobby ID is required." });
   }
 
   if (!trackCount) {
@@ -33,7 +33,7 @@ export async function setGameOptions(req, res) {
   const checkResults = await query(checkQuery, checkParams);
 
   if (checkResults[0].count === 0) {
-    return res.status(403).json({ error: "User is not part of the lobby." });
+    return res.status(403).json({ message: "User is not part of the lobby." });
   }
 
   // insert the new chat message
@@ -60,11 +60,11 @@ export async function getGameOptions(req, res) {
   const lobbyId = req.body?.lobbyId;
 
   if (!userId) {
-    return res.status(400).json({ error: "Authenticated user ID is required." });
+    return res.status(400).json({ message: "Authenticated user ID is required." });
   }
 
   if (!lobbyId) {
-    return res.status(400).json({ error: "Lobby ID is required." });
+    return res.status(400).json({ message: "Lobby ID is required." });
   }
 
 
@@ -79,7 +79,7 @@ export async function getGameOptions(req, res) {
   const checkResults = await query(checkQuery, checkParams);
 
   if (checkResults[0].count === 0) {
-    return res.status(403).json({ error: "User is not part of the lobby." });
+    return res.status(403).json({ message: "User is not part of the lobby." });
   }
 
   // load options

@@ -7,7 +7,7 @@ export async function gameStatsHandler(req, res) {
   const userId = req.user?.id;
 
   if (!userId) {
-    return res.status(400).json({ error: "Authenticated user ID is required." });
+    return res.status(400).json({ message: "Authenticated user ID is required." });
   }
 
   // get lobby of the user
@@ -35,7 +35,7 @@ export async function gameStatsHandler(req, res) {
   const currentResult = await query(currentQuery, currentParams);
 
   if (!currentResult || currentResult.length === 0) {
-    return res.status(404).json({ error: "No game data found for this lobby." });
+    return res.status(404).json({ message: "No game data found for this lobby." });
   }
 
   // broadcast the current game state to all clients in the lobby

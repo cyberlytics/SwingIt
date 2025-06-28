@@ -9,11 +9,11 @@ export async function leaveLobbyHandler(req, res) {
   const lobbyId = req.body?.lobbyId;
 
   if (!userId) {
-    return res.status(400).json({ error: "Authenticated user ID is required." });
+    return res.status(400).json({ message: "Authenticated user ID is required." });
   }
 
   if (!lobbyId) {
-    return res.status(400).json({ error: "Lobby ID is required." });
+    return res.status(400).json({ message: "Lobby ID is required." });
   }
 
   // leave lobby by removing the user from the lobby_user table
@@ -50,7 +50,7 @@ export async function leaveLobbyHandler(req, res) {
     });
   } else {
     console.error("WebSocket server not found in app locals.");
-    return res.status(500).json({ error: "WebSocket server not available." });
+    return res.status(500).json({ message: "WebSocket server not available." });
   }
   
   return res.status(200).json({ message: "User removed from lobby" });

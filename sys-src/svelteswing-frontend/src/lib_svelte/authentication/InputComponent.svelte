@@ -1,6 +1,6 @@
 <script>
 
-let { title, type, userInput = $bindable() } = $props()
+let { title, type, error,userInput = $bindable() } = $props()
 
 const inputId = title
         ? `input-${title.toLowerCase().replace(/\s/g, '-')}-${Math.random().toString(36).substring(2, 5)}`
@@ -10,9 +10,9 @@ const inputId = title
 </script>
 
 
-<div class="form-group">
+<div class="form-group ">
     <label for="{inputId}">{title}</label>
-    <input bind:value={userInput} type="{type}" id="{inputId}" name="TextInput">
+    <input class="{error ? 'error' : ''}" bind:value={userInput} type="{type}" id="{inputId}" name="TextInput">
 </div>
 
 
@@ -34,5 +34,11 @@ const inputId = title
     .form-group input:focus {
         outline: none;
     }
+
+	.error {
+		border-color: rgb(255,0,0);
+		border-width: 4px;
+		border-style: solid;
+	}
 
 </style>

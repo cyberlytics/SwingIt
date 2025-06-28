@@ -8,15 +8,15 @@ export function registerUserHandler(req, res) {
 
   // basic validation
   if (!username || !password) {
-    return res.status(400).json({ error: "Request has no body." });
+    return res.status(400).json({ message: "Request has no body." });
   }
 
   if (typeof username !== "string" || username.trim() === "") {
-    return res.status(400).json({ error: "Invalid or missing username." });
+    return res.status(400).json({ message: "Invalid or missing username." });
   }
 
   if (typeof password !== "string" || password.trim() === "") {
-    return res.status(400).json({ error: "Invalid or missing password." });
+    return res.status(400).json({ message: "Invalid or missing password." });
   }
 
   const hashedPassword = crypto.createHash("sha256")
@@ -25,9 +25,9 @@ export function registerUserHandler(req, res) {
 
   connection.query("INSERT INTO user (username, password) VALUES (?, ?)", [username, hashedPassword], (err) => {
     if (err) {
-      return res.status(500).json({ message: "Cannot register user", error: err });
+      return res.status(500).json({ message: "User already exists", error: err });
     }
 
-    return res.status(200).json();
+    return res.status(200).json({message: "Registration successful"});
   });
 }

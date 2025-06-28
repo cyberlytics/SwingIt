@@ -10,15 +10,15 @@ export async function goalReachedHandler(req, res) {
   const strokeCount = req.body?.strokeCount;
 
   if (!userId) {
-    return res.status(400).json({ error: "Authenticated user ID is required." });
+    return res.status(400).json({ message: "Authenticated user ID is required." });
   }
 
   if (trackId === undefined) {
-    return res.status(400).json({ error: "Track id is required." });
+    return res.status(400).json({ message: "Track id is required." });
   }
 
   if (strokeCount === undefined || strokeCount === undefined) {
-    return res.status(400).json({ error: "Stroke count is required." });
+    return res.status(400).json({ message: "Stroke count is required." });
   }
 
   // get lobby of the user

@@ -33,13 +33,14 @@ export const apiRequest = async (url, options = {}) => {
         'Content-Type': 'application/json',
       },
     })
+
+    const data = await response.json();
     
     if (!response.ok) {
-      throw new Error('API request failed');
+      throw new Error(data.message);
     }
 
 
-    const data = await response.json();
     return data
 
   } catch (error) {
