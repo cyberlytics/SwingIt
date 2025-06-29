@@ -132,7 +132,7 @@
     }
 
 	function move() {
-        if (!gameContext.isGameActive && !isMovingToGoal) { 
+        if (!gameContext.isGameActive && playable && !isMovingToGoal) { 
             ballData.velocityX = 0;
             ballData.velocityY = 0;
             return;
